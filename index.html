@@ -158,10 +158,16 @@ body{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .pr{font-size:11px;font-weight:700;color:var(--goud-d)}
 .item.slot{opacity:.95}
-.item.slot .pv{filter:grayscale(.55) opacity(.6)}
+.item.slot .pv{filter:grayscale(.3) opacity(.72)}
 .item .nieuw{position:absolute;top:-6px;left:-4px;background:var(--mint);color:#06423a;
   font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px}
 .kleurbol{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 -3px 6px rgba(0,0,0,.15)}
+.kleurlabel{font-size:11.5px;font-weight:700;color:var(--grijs);padding:0 12px;margin-top:-4px;
+  text-transform:uppercase;letter-spacing:.6px}
+.item.kl{width:56px}
+.item.kl .pv{height:38px}
+#studioItems .items{padding-bottom:8px}
+#studioItems .items:last-child{padding-bottom:12px}
 
 .pasbalk{position:absolute;left:0;right:0;bottom:0;display:flex;gap:9px;padding:10px 12px;
   background:rgba(255,255,255,.95);border-top:2px solid var(--roze-d);z-index:8;align-items:center}
@@ -304,7 +310,7 @@ input[type=range]{width:100%}
     </div>
     <div class="studiobalk">
       <div class="tabs" id="studioTabs"></div>
-      <div class="items" id="studioItems"></div>
+      <div id="studioItems"></div>
     </div>
   </div>
 </section>
@@ -340,7 +346,8 @@ var STANDAARD = {
     haar:'hr-lang', haarkleur:'hk-bruin', haarspeld:null,
     oogschaduw:null, eyeliner:null, wimpers:null, blush:null, lippen:null, schmink:null,
     nagelvorm:'ng-rond', nagellak:null, nagelkunst:null,
-    kleren:'kd-0-0', schoenen:'sc-0-0', ketting:null, oorbel:null,
+    kleren:'kv-0', klerenKleur:'kl-0', schoenen:'sv-0', schoenKleur:'kl-0',
+    ketting:null, oorbel:null,
     achtergrond:'bg-roze'
   },
   flitstijd:1600,
@@ -373,6 +380,33 @@ function laden(){
     var r = localStorage.getItem(SLEUTEL);
     if(r){ S = diepVul(JSON.parse(r), STANDAARD); }
   }catch(e){ S = JSON.parse(JSON.stringify(STANDAARD)); }
+}
+
+/* ---------- oude aankopen meenemen naar vorm + gedeelde kleur ---------- */
+var OUD_KLEDINGKLEUR = [0,2,10,8,6,5,12,13,3,7];   /* roze rood lila hemel mint geel wit zwart koraal smaragd */
+var OUD_SCHOENKLEUR  = [0,2,12,13,14,15,10,6];     /* roze rood wit zwart goud zilver lila mint */
+function migreerWinkel(){
+  if(S.versie >= 2) return;
+  var oud = S.gekocht || {}, nieuw = {}, m;
+  for(var k in oud){
+    if(!oud[k]) continue;
+    m = /^kd-(\d+)-(\d+)$/.exec(k);
+    if(m){ nieuw['kv-'+m[1]] = true; nieuw['kl-'+(OUD_KLEDINGKLEUR[+m[2]]||0)] = true; continue; }
+    m = /^sc-(\d+)-(\d+)$/.exec(k);
+    if(m){ nieuw['sv-'+m[1]] = true; nieuw['kl-'+(OUD_SCHOENKLEUR[+m[2]]||0)] = true; continue; }
+    nieuw[k] = true;
+  }
+  S.gekocht = nieuw;
+  m = /^kd-(\d+)-(\d+)$/.exec(S.look.kleren || '');
+  if(m){ S.look.kleren = 'kv-'+m[1]; S.look.klerenKleur = 'kl-'+(OUD_KLEDINGKLEUR[+m[2]]||0); }
+  m = /^sc-(\d+)-(\d+)$/.exec(S.look.schoenen || '');
+  if(m){ S.look.schoenen = 'sv-'+m[1]; S.look.schoenKleur = 'kl-'+(OUD_SCHOENKLEUR[+m[2]]||0); }
+  if(!VIND(S.look.kleren))      S.look.kleren = 'kv-0';
+  if(!VIND(S.look.schoenen))    S.look.schoenen = 'sv-0';
+  if(!VIND(S.look.klerenKleur)) S.look.klerenKleur = 'kl-0';
+  if(!VIND(S.look.schoenKleur)) S.look.schoenKleur = 'kl-0';
+  S.versie = 2;
+  bewaren();
 }
 
 /* ---------- kleine hulpjes ---------- */
@@ -596,7 +630,7 @@ function splitsBeeld(totaal, deel, opt){
 var ZOOM = {
   heel:    '0 0 440 620',
   gezicht: '150 72 122 186',
-  hand:    '258 118 106 164'
+  hand:    '242 288 76 118'
 };
 var HUIDTINT = {
   'sk-1':['#ffe3cf','#f4c6a8','#f7b9c2'],
@@ -725,6 +759,7 @@ function haarVoor(id, k){
    heupen y=336, enkels y=524. Armen en benen zijn dikke lijnen.
 */
 function kledingSvg(vorm, c1, c2){
+  c1 = c1 || '#ff8ab8';
   c2 = c2 || schaduwVan(c1);
   var s = '';
   var lijf = '<path d="M168,232 q42,-16 84,0 l-6,76 q-36,12 -72,0 Z" fill="'+c1+'"/>';
@@ -788,7 +823,7 @@ function mouwVan(vorm){
 
 /* ---------------- schoenen ---------------- */
 function schoenSvg(id, c){
-  c = c || '#e05a8a';
+  c = c || '#f08ab4';
   var L = 188, R = 232, Y = 528;
   function paar(inner){ return '<g transform="translate('+L+','+Y+')">'+inner+'</g><g transform="translate('+R+','+Y+') scale(-1,1)">'+inner+'</g>'; }
   if(id==='sc-ballerina') return paar('<path d="M-15,-2 q15,-13 30,0 q3,15 -15,17 q-18,-2 -15,-17 Z" fill="'+c+'"/><circle cx="0" cy="-3" r="4" fill="#fff" opacity=".85"/>');
@@ -810,46 +845,46 @@ var NAGELVORM = {
 };
 function nagelKunst(id, x, y, w, h){
   if(!id) return '';
-  if(id==='nk-french')  return '<path d="M'+(x-w/2)+','+(y-h/2+0.8)+' q'+(w/2)+',-3.2 '+w+',0 q-'+(w/2)+',4 -'+w+',0 Z" fill="#fff"/>';
-  if(id==='nk-stip')    return '<circle cx="'+x+'" cy="'+(y-0.8)+'" r="1.5" fill="#fff"/><circle cx="'+(x-2.2)+'" cy="'+(y+2.2)+'" r="1.1" fill="#fff"/>';
-  if(id==='nk-streep')  return '<path d="M'+(x-w/2+0.8)+','+(y-1.6)+' h'+(w-1.6)+'" stroke="#fff" stroke-width="1.2"/><path d="M'+(x-w/2+0.8)+','+(y+1.6)+' h'+(w-1.6)+'" stroke="#fff" stroke-width="1.2"/>';
-  if(id==='nk-ster')    return '<path d="M'+x+','+(y-3)+' l1,2.2 2.4,.2 -1.8,1.6 .5,2.3 -2.1,-1.2 -2.1,1.2 .5,-2.3 -1.8,-1.6 2.4,-.2 Z" fill="#fff6c9"/>';
-  if(id==='nk-hart')    return '<path d="M'+x+','+(y+2.4)+' q-3,-2.2 -3,-4.4 q0,-2.2 3,-.8 q3,-1.4 3,.8 q0,2.2 -3,4.4 Z" fill="#fff"/>';
-  if(id==='nk-glitter') return '<circle cx="'+(x-2.2)+'" cy="'+(y-1.4)+'" r="0.9" fill="#fff"/><circle cx="'+(x+1.6)+'" cy="'+(y+0.8)+'" r="0.9" fill="#fff"/><circle cx="'+x+'" cy="'+(y-3)+'" r="0.8" fill="#fff6c9"/><circle cx="'+(x+2.4)+'" cy="'+(y-2.2)+'" r="0.8" fill="#fff"/>';
-  if(id==='nk-regenboog'){ var k=['#ff7aa8','#ffc94d','#7fd9c3','#9a6fcc'], s='';
-    for(var i=0;i<4;i++) s += '<rect x="'+(x-w/2+0.8+i*(w-1.6)/4)+'" y="'+(y-h/2+0.8)+'" width="'+((w-1.6)/4)+'" height="'+(h-1.6)+'" fill="'+k[i]+'" opacity=".92"/>';
-    return s; }
-  return '';
+  var s = '';
+  /* alles getekend op een nagel van 11 bij 11, daarna geschaald naar de echte nagel */
+  if(id==='nk-french')  s = '<path d="M-5.5,-4.5 q5.5,-3.5 11,0 q-5.5,4.5 -11,0 Z" fill="#fff"/>';
+  else if(id==='nk-stip')    s = '<circle cx="0.6" cy="-0.8" r="1.7" fill="#fff"/><circle cx="-2.4" cy="2.4" r="1.2" fill="#fff"/>';
+  else if(id==='nk-streep')  s = '<path d="M-4.6,-1.8 h9.2 M-4.6,1.8 h9.2" stroke="#fff" stroke-width="1.4"/>';
+  else if(id==='nk-ster')    s = '<path d="M0,-4 l1.2,2.5 2.8,.3 -2,1.9 .6,2.7 -2.6,-1.4 -2.6,1.4 .6,-2.7 -2,-1.9 2.8,-.3 Z" fill="#fff6c9"/>';
+  else if(id==='nk-hart')    s = '<path d="M0,3 q-3.4,-2.6 -3.4,-5 q0,-2.4 3.4,-1 q3.4,-1.4 3.4,1 q0,2.4 -3.4,5 Z" fill="#fff"/>';
+  else if(id==='nk-glitter') s = '<circle cx="-2.4" cy="-1.4" r="1" fill="#fff"/><circle cx="1.8" cy="1" r="1" fill="#fff"/>'+
+                                 '<circle cx="0" cy="-3.4" r="0.9" fill="#fff6c9"/><circle cx="2.8" cy="-2.4" r="0.9" fill="#fff"/>';
+  else if(id==='nk-regenboog'){ var k=['#ff7aa8','#ffc94d','#7fd9c3','#9a6fcc'];
+    for(var i=0;i<4;i++) s += '<rect x="'+(-5+i*2.5)+'" y="-5" width="2.5" height="10" fill="'+k[i]+'" opacity=".92"/>'; }
+  if(!s) return '';
+  var sch = Math.min(w, h) / 10;
+  return '<g transform="translate('+x+','+y+') scale('+sch.toFixed(3)+')">'+s+'</g>';
 }
-/* de opgeheven hand: palm (310,198), vingers omhoog */
-function handSvg(look){
+
+/* een hangende hand met nagels. Oorsprong = de pols; sp=-1 spiegelt. */
+function handLaagSvg(look, cx, cy, sp){
   var nv = NAGELVORM[look.nagelvorm] || NAGELVORM['ng-rond'];
   var lak = look.nagellak ? kleurVan(look.nagellak) : null;
-  var nagelKl = lak || '#f3b9a8';
+  var kl = lak || '#f3b9a8';
   var s = '';
-  var vingers = [
-    {x:294, tip:166, w:10}, {x:306, tip:157, w:10.5},
-    {x:318, tip:161, w:10.5}, {x:329, tip:172, w:9.5}
-  ];
-  /* duim achter de palm */
-  s += '<path d="M291,212 Q278,202 272,190" stroke="'+HUID+'" stroke-width="11" stroke-linecap="round" fill="none"/>';
-  var dnx = 271, dny = 189;
-  s += nv(dnx, dny, 8.5, 8, nagelKl);
-  if(lak) s += nagelKunst(look.nagelkunst, dnx, dny, 8.5, 8);
-  /* vingers */
-  for(var i=0;i<vingers.length;i++){
-    var v = vingers[i];
-    s += '<path d="M'+v.x+','+(v.tip+4)+' V204" stroke="'+HUID+'" stroke-width="'+v.w+'" stroke-linecap="round" fill="none"/>';
-    s += '<path d="M'+(v.x-v.w/2+1)+','+(v.tip+17)+' q'+(v.w/2-1)+',3 '+(v.w-2)+',0" stroke="'+HUID_D+'" stroke-width="1.1" fill="none" opacity=".45"/>';
-    var ny = v.tip + 4.5, nw = v.w - 3.4, nh = 7.5;
-    s += nv(v.x, ny, nw, nh, nagelKl);
-    if(lak) s += nagelKunst(look.nagelkunst, v.x, ny, nw, nh);
-    s += '<ellipse cx="'+(v.x-1.1)+'" cy="'+(ny-1.8)+'" rx="1.2" ry="2" fill="#fff" opacity=".4"/>';
+  /* duim aan de binnenkant, half achter de palm */
+  s += '<path d="M-11,8 Q-17.5,12 -17.5,20" stroke="'+HUID+'" stroke-width="8" stroke-linecap="round" fill="none"/>';
+  var dnx = -17.5, dny = 21;
+  s += nv(dnx, dny, 5, 6, kl);
+  if(lak) s += nagelKunst(look.nagelkunst, dnx, dny, 5, 6);
+  /* vier vingers */
+  var v = [{x:-8.4,tip:40},{x:-2.8,tip:43.5},{x:2.8,tip:42},{x:8.4,tip:37}];
+  for(var i=0;i<v.length;i++){
+    s += '<path d="M'+v[i].x+',22 V'+v[i].tip+'" stroke="'+HUID+'" stroke-width="7.6" stroke-linecap="round" fill="none"/>';
+    var ny = v[i].tip - 1.8;
+    s += nv(v[i].x, ny, 5.2, 6.4, kl);
+    if(lak) s += nagelKunst(look.nagelkunst, v[i].x, ny, 5.2, 6.4);
+    s += '<ellipse cx="'+(v[i].x-0.7)+'" cy="'+(ny-1.3)+'" rx="0.8" ry="1.4" fill="#fff" opacity=".4"/>';
   }
-  /* palm */
-  s += '<path d="M288,196 q0,-14 23,-14 q23,0 23,14 l0,18 q-2,16 -23,16 q-21,0 -23,-16 Z" fill="'+HUID+'"/>';
-  s += '<path d="M294,206 q17,7 34,0" stroke="'+HUID_D+'" stroke-width="1.6" fill="none" opacity=".4"/>';
-  return s;
+  /* handpalm bovenop de vingeraanzetten */
+  s += '<path d="M-13,2 q0,-9 13,-9 q13,0 13,9 l0,13 q0,11 -13,11 q-13,0 -13,-11 Z" fill="'+HUID+'"/>';
+  s += '<path d="M-8,14 q8,4 16,0" stroke="'+HUID_D+'" stroke-width="1.3" fill="none" opacity=".4"/>';
+  return '<g transform="translate('+cx+','+cy+') scale('+(sp||1)+',1)">'+s+'</g>';
 }
 
 /* ---------------- gezicht ---------------- */
@@ -947,8 +982,10 @@ function tekenPop(look, opt){
   var tint = HUIDTINT[look.huid] || HUIDTINT['sk-2'];
   HUID = tint[0]; HUID_D = tint[1]; BLOS = tint[2];
   var hk = HAARKLEUR[look.haarkleur] || HAARKLEUR['hk-bruin'];
-  var kd = VIND(look.kleren) || {vorm:'jurk-klok', kleur:'#ff8ab8'};
-  var sc = VIND(look.schoenen) || {vorm:'sc-ballerina', kleur:'#f08ab4'};
+  var kv = VIND(look.kleren), sv = VIND(look.schoenen);
+  var kd = {vorm: kv ? kv.vorm : 'jurk-klok', kleur: look.klerenKleur ? kleurVan(look.klerenKleur) : '#ff8ab8'};
+  kd.kleur2 = schaduwVan(kd.kleur);
+  var sc = {vorm: sv ? sv.vorm : 'sc-ballerina', kleur: look.schoenKleur ? kleurVan(look.schoenKleur) : '#ff8ab8'};
   var bk = broekKleur(kd.vorm, kd.kleur, kd.kleur2);
   var mw = mouwVan(kd.vorm);
   var s = '';
@@ -974,18 +1011,17 @@ function tekenPop(look, opt){
   /* kleren */
   s += kledingSvg(kd.vorm, kd.kleur, kd.kleur2);
 
-  /* linkerarm */
-  s += '<path d="M178,240 Q154,288 141,328" stroke="'+HUID+'" stroke-width="21" stroke-linecap="round" fill="none"/>';
-  if(mw==='lang') s += '<path d="M178,238 Q154,286 142,322" stroke="'+kd.kleur+'" stroke-width="24" stroke-linecap="round" fill="none"/>';
-  else if(mw==='kort') s += '<path d="M187,236 Q177,254 173,268" stroke="'+kd.kleur+'" stroke-width="26" stroke-linecap="round" fill="none"/>';
-  s += '<ellipse cx="137" cy="341" rx="11.5" ry="14.5" fill="'+HUID+'"/>'+
-       '<path d="M130,341 q3,11 7,13 M138,339 q2,12 5,12" stroke="'+HUID_D+'" stroke-width="1.4" fill="none" opacity=".45"/>';
+  /* linkerarm omlaag */
+  s += '<path d="M176,240 Q150,284 142,322" stroke="'+HUID+'" stroke-width="21" stroke-linecap="round" fill="none"/>';
+  if(mw==='lang') s += '<path d="M177,238 Q151,282 143,316" stroke="'+kd.kleur+'" stroke-width="24" stroke-linecap="round" fill="none"/>';
+  else if(mw==='kort') s += '<path d="M183,237 Q168,260 162,278" stroke="'+kd.kleur+'" stroke-width="26" stroke-linecap="round" fill="none"/>';
+  s += handLaagSvg(look, 142, 322, -1);
 
-  /* rechterarm omhoog */
-  s += '<path d="M242,240 Q284,258 300,222" stroke="'+HUID+'" stroke-width="21" stroke-linecap="round" fill="none"/>';
-  if(mw==='lang') s += '<path d="M242,238 Q284,256 299,224" stroke="'+kd.kleur+'" stroke-width="24" stroke-linecap="round" fill="none"/>';
-  else if(mw==='kort') s += '<path d="M235,236 Q251,244 261,250" stroke="'+kd.kleur+'" stroke-width="26" stroke-linecap="round" fill="none"/>';
-  s += handSvg(look);
+  /* rechterarm omlaag */
+  s += '<path d="M244,240 Q270,284 278,322" stroke="'+HUID+'" stroke-width="21" stroke-linecap="round" fill="none"/>';
+  if(mw==='lang') s += '<path d="M243,238 Q269,282 277,316" stroke="'+kd.kleur+'" stroke-width="24" stroke-linecap="round" fill="none"/>';
+  else if(mw==='kort') s += '<path d="M237,237 Q252,260 258,278" stroke="'+kd.kleur+'" stroke-width="26" stroke-linecap="round" fill="none"/>';
+  s += handLaagSvg(look, 278, 322, 1);
 
   /* hoofd */
   s += '<ellipse cx="156" cy="158" rx="8" ry="11" fill="'+HUID+'"/><ellipse cx="264" cy="158" rx="8" ry="11" fill="'+HUID+'"/>';
@@ -1112,34 +1148,30 @@ var HKL = [['Bruin','hk-bruin',0],['Donkerbruin','hk-donker',0],['Zwart','hk-zwa
 for(i=0;i<HKL.length;i++)
   voegToe({id:HKL[i][1], cat:'haarkleur', naam:HKL[i][0], tint:HKL[i][1], kleur:HAARKLEUR[HKL[i][1]][0], prijs:HKL[i][2]});
 
-/* ---------------- kleren ---------------- */
-var KLEDINGKLEUR = [['Roze','#ff8ab8'],['Rood','#e04a5f'],['Lila','#b79ae8'],['Hemelblauw','#7fc0ef'],
-                    ['Mint','#7fd9c3'],['Zonnegeel','#f6ce5e'],['Wit','#fbf6fa'],['Zwart','#4a4150'],
-                    ['Koraal','#fa8a73'],['Smaragd','#45a37c']];
+/* ---------------- stofkleuren: een gedeeld palet ----------------
+   Een kleur koop je een keer; daarna werkt ze op elk kledingstuk en
+   elke schoen. Zelf gemengde kleuren uit het atelier horen er ook bij. */
+var STOFKLEUR = [
+  ['Roze','#ff8ab8'],['Fuchsia','#e8559b'],['Rood','#e04a5f'],['Koraal','#fa8a73'],
+  ['Perzik','#f9b78e'],['Zonnegeel','#f6ce5e'],['Mint','#7fd9c3'],['Smaragd','#45a37c'],
+  ['Hemelblauw','#7fc0ef'],['Diepblauw','#5a7fd1'],['Lila','#b79ae8'],['Violet','#8a5cc2'],
+  ['Wit','#fbf6fa'],['Zwart','#4a4150'],['Goud','#e8bc5c'],['Zilver','#dde2ec']];
+for(i=0;i<STOFKLEUR.length;i++)
+  voegToe({id:'kl-'+i, cat:'stofkleur', naam:STOFKLEUR[i][0], kleur:STOFKLEUR[i][1], prijs:(i<3?0:70)});
+
+/* ---------------- kleren: alleen de vormen ---------------- */
 var KLEDINGVORM = [['Klokjurk','jurk-klok',220],['Zomerjurk','zomerjurk',240],['Galajurk','jurk-lang',380],
                    ['Prinsessenjurk','jurk-prinses',520],['Tutu','jurk-tutu',320],['Rok en topje','rok-top',240],
                    ['Broek en topje','broek-top',240],['Sportkleren','sport',200],['Hoodie en jeans','hoodie',260]];
-for(i=0;i<KLEDINGVORM.length;i++){
-  for(var j=0;j<KLEDINGKLEUR.length;j++){
-    var gratis = (i===0 && j===0);
-    voegToe({id:'kd-'+i+'-'+j, cat:'kleren', naam:KLEDINGVORM[i][0]+' '+KLEDINGKLEUR[j][0].toLowerCase(),
-             vorm:KLEDINGVORM[i][1], kleur:KLEDINGKLEUR[j][1], prijs: gratis?0:(KLEDINGVORM[i][2]+j*10)});
-  }
-}
-CAT['kd-jurkroze'] = CAT['kd-0-0'];
+for(i=0;i<KLEDINGVORM.length;i++)
+  voegToe({id:'kv-'+i, cat:'kleren', naam:KLEDINGVORM[i][0], vorm:KLEDINGVORM[i][1],
+           prijs:(i===0 ? 0 : KLEDINGVORM[i][2])});
 
-/* ---------------- schoenen ---------------- */
-var SCVORM = [['Ballerina','sc-ballerina',0],['Sneakers','sc-sneaker',120],['Laarsjes','sc-laars',180],
-              ['Hakjes','sc-hak',200],['Sandalen','sc-sandaal',120],['Glitterschoenen','sc-glitter',280]];
-var SCKLEUR = [['Roze','#f08ab4'],['Rood','#d8465c'],['Wit','#fbf6fa'],['Zwart','#443c4a'],
-               ['Goud','#e8bc5c'],['Zilver','#dde2ec'],['Lila','#b79ae8'],['Mint','#7fd9c3']];
-for(i=0;i<SCVORM.length;i++){
-  for(j=0;j<SCKLEUR.length;j++){
-    voegToe({id:'sc-'+i+'-'+j, cat:'schoenen', naam:SCVORM[i][0]+' '+SCKLEUR[j][0].toLowerCase(),
-             vorm:SCVORM[i][1], kleur:SCKLEUR[j][1], prijs:(i===0&&j===0)?0:(SCVORM[i][2]+j*10)});
-  }
-}
-CAT['sc-ballerina'] = CAT['sc-0-0'];
+/* ---------------- schoenen: alleen de vormen ---------------- */
+var SCVORM = [['Ballerina','sc-ballerina',0],['Sneakers','sc-sneaker',140],['Laarsjes','sc-laars',200],
+              ['Hakjes','sc-hak',220],['Sandalen','sc-sandaal',140],['Glitterschoenen','sc-glitter',300]];
+for(i=0;i<SCVORM.length;i++)
+  voegToe({id:'sv-'+i, cat:'schoenen', naam:SCVORM[i][0], vorm:SCVORM[i][1], prijs:SCVORM[i][2]});
 
 /* ---------------- sieraden ---------------- */
 var SIER = [
@@ -1182,7 +1214,9 @@ var TABS = [
   {cat:'huid',       naam:'Huid',       veld:'huid'},
   {cat:'achtergrond',naam:'Achtergrond',veld:'achtergrond'}
 ];
-var MIXBAAR = {oogschaduw:1, lippen:1, blush:1, nagellak:1, eyeliner:1};
+var MIXBAAR = {oogschaduw:1, lippen:1, blush:1, nagellak:1, eyeliner:1, stofkleur:1};
+/* tabbladen waar na de vorm ook een kleurenrij hoort */
+var KLEURVELD = {kleren:'klerenKleur', schoenen:'schoenKleur'};
 
 function itemsVan(cat){
   var uit = CATLIJST.filter(function(it){ return it.cat===cat; });
@@ -1764,22 +1798,32 @@ function kiesTab(cat){ TAB = cat; stopPassen(true); tekenStudio();
   else zoomZet('heel');
 }
 function tekenItems(){
-  var tb = tabVan(TAB), lijst = itemsVan(TAB), s = '';
-  if(tb.uit){
-    var leeg = S.look[tb.veld] == null;
-    s += '<div class="item'+(leeg?' aan':'')+'" onclick="zetUit(\''+tb.veld+'\')">'+
+  var tb = tabVan(TAB), lijst = itemsVan(TAB);
+  var s = '<div class="items">' + itemRij(lijst, tb.veld, tb.uit, '') + '</div>';
+  if(KLEURVELD[TAB]){
+    var veld = KLEURVELD[TAB];
+    s += '<div class="kleurlabel">Kleur</div><div class="items">' +
+         itemRij(itemsVan('stofkleur'), veld, false, ' kl') + '</div>';
+  }
+  el('studioItems').innerHTML = s;
+}
+function itemRij(lijst, veld, magUit, extra){
+  var s = '';
+  if(magUit){
+    var leeg = S.look[veld] == null;
+    s += '<div class="item'+(leeg?' aan':'')+'" onclick="zetUit(\''+veld+'\')">'+
          '<div class="pv" style="font-size:22px">🚫</div><div class="lb">Geen</div></div>';
   }
   for(var i=0;i<lijst.length;i++){
-    var it = lijst[i], aan = (S.look[tb.veld] === it.id), bezit = heeft(it.id);
+    var it = lijst[i], aan = (S.look[veld] === it.id), bezit = heeft(it.id);
     var nieuw = (it.prijs > 0 && bezit && !S.gezien[it.id]);
-    s += '<div class="item'+(aan?' aan':'')+(bezit?'':' slot')+'" onclick="klikItem(\''+it.id+'\')">'+
+    s += '<div class="item'+extra+(aan?' aan':'')+(bezit?'':' slot')+'" onclick="klikItem(\''+it.id+'\',\''+veld+'\')">'+
          (nieuw?'<span class="nieuw">nieuw</span>':'')+
          '<div class="pv">'+previewVan(it)+'</div>'+
          '<div class="lb">'+it.naam+'</div>'+
          (bezit?'':'<div class="pr">⭐'+it.prijs+'</div>')+'</div>';
   }
-  el('studioItems').innerHTML = s;
+  return s;
 }
 function previewVan(it){
   if(it.cat==='achtergrond')
@@ -1789,15 +1833,15 @@ function previewVan(it){
   if(it.cat==='ogen') return '<svg viewBox="0 0 40 30"><ellipse cx="20" cy="15" rx="14" ry="10" fill="#fff"/>'+
       '<circle cx="20" cy="15" r="8" fill="'+it.kleur+'"/><circle cx="20" cy="15" r="3.6" fill="#241a22"/>'+
       '<circle cx="17.6" cy="12.4" r="2" fill="#fff"/></svg>';
-  if(it.kleur && ['oogschaduw','lippen','blush','eyeliner','nagellak','mix'].indexOf(it.cat)>=0)
+  if(it.kleur && ['oogschaduw','lippen','blush','eyeliner','nagellak','stofkleur','mix'].indexOf(it.cat)>=0)
     return '<div class="kleurbol" style="background:'+it.kleur+'"></div>';
   if(it.cat==='haar'){
     var hk = HAARKLEUR[S.look.haarkleur] || HAARKLEUR['hk-bruin'];
     return '<svg viewBox="140 68 140 180">'+haarAchter(it.vorm, hk)+
       '<ellipse cx="210" cy="150" rx="56" ry="62" fill="#f8d3b4"/>'+haarVoor(it.vorm, hk)+'</svg>';
   }
-  if(it.cat==="kleren") return "<svg viewBox=\"112 218 196 240\">"+kledingSvg(it.vorm, it.kleur)+'</svg>';
-  if(it.cat==='schoenen') return '<svg viewBox="162 492 96 56">'+schoenSvg(it.vorm, it.kleur)+'</svg>';
+  if(it.cat==='kleren') return '<svg viewBox="112 218 196 240">'+kledingSvg(it.vorm, kleurVan(S.look.klerenKleur))+'</svg>';
+  if(it.cat==='schoenen') return '<svg viewBox="164 506 92 46">'+schoenSvg(it.vorm, kleurVan(S.look.schoenKleur))+'</svg>';
   if(it.cat==='schmink') return '<svg viewBox="140 110 140 100"><ellipse cx="210" cy="150" rx="56" ry="62" fill="#f8d3b4"/>'+
       schminkSvg(it.vorm)+'</svg>';
   if(it.cat==='wimpers'){
@@ -1821,20 +1865,18 @@ function previewVan(it){
 
 function zetUit(veld){ stopPassen(true); S.look[veld] = null; bewaren(); tekenStudio(); piep(520,.06); }
 
-function klikItem(id){
+function klikItem(id, veld){
   var it = VIND(id); if(!it) return;
-  var tb = tabVan(it.cat);
+  veld = veld || tabVan(it.cat).veld;
   if(heeft(id)){
-    S.look[tb.veld] = (it.cat==='nagelkunst' && !it.vorm) ? null : id;
+    S.look[veld] = (it.cat==='nagelkunst' && !it.vorm) ? null : id;
     if(it.cat==='huid') S.look.huid = it.tint;
     if(it.cat==='haarkleur') S.look.haarkleur = it.tint;
-    if(it.cat==='ogen') S.look.ogen = id;
-    if(it.cat==='achtergrond') S.look.achtergrond = id;
     S.gezien[id] = true;
     PASSEN = null; el('pasBalk').style.display = 'none';
     bewaren(); tekenStudio(); piep(700,.06);
   } else {
-    PASSEN = {id:id, veld:tb.veld, prijs:it.prijs, naam:it.naam};
+    PASSEN = {id:id, veld:veld, prijs:it.prijs, naam:it.naam};
     el('pasTekst').textContent = it.naam;
     el('koopKnop').textContent = 'Kopen ⭐' + it.prijs;
     el('koopKnop').disabled = S.sterren < it.prijs;
@@ -1852,10 +1894,10 @@ function kopen(){
   if(S.sterren < PASSEN.prijs){ melding('Nog ' + (PASSEN.prijs - S.sterren) + ' sterren nodig'); return; }
   S.sterren -= PASSEN.prijs;
   S.gekocht[PASSEN.id] = true;
-  var id = PASSEN.id;
+  var id = PASSEN.id, veld = PASSEN.veld;
   PASSEN = null; el('pasBalk').style.display = 'none';
   geluidSter(); confetti(16);
-  klikItem(id);
+  klikItem(id, veld);
   melding('Gekocht!');
   bewaren();
 }
@@ -2121,6 +2163,7 @@ function allesWissen(){
    ============================================================ */
 (function(){
   laden();
+  migreerWinkel();
   if(S.dag.datum !== VANDAAG()) nieuweDag();
   var geldig = S.dag.trio.filter(function(x){ return !!modusVan(x); });
   if(geldig.length !== 3){ S.dag.trio = kiesTrio(S.dag.datum); S.dag.gedaan = []; bewaren(); }
