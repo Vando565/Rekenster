@@ -342,7 +342,7 @@ var STANDAARD = {
   sterren:0,
   gekocht:{},
   look:{
-    figuur:'meisje', huid:'sk-2', ogen:'og-blauw',
+    figuur:'meisje', huid:'sk-2', ogen:'og-blauw', gezicht:'ui-gewoon',
     haar:'hr-lang', haarkleur:'hk-bruin', haarspeld:null,
     oogschaduw:null, eyeliner:null, wimpers:null, blush:null, lippen:null, schmink:null,
     nagelvorm:'ng-rond', nagellak:null, nagelkunst:null,
@@ -835,114 +835,250 @@ function schoenSvg(id, c){
   return paar('<path d="M-15,-2 q15,-13 30,0 q3,15 -15,17 q-18,-2 -15,-17 Z" fill="'+c+'"/>');
 }
 
-/* ---------------- nagels ---------------- */
-var NAGELVORM = {
-  'ng-rond':    function(x,y,w,h,c){ return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(w/2)+'" ry="'+(h/2)+'" fill="'+c+'"/>'; },
-  'ng-ovaal':   function(x,y,w,h,c){ return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(w/2*0.86)+'" ry="'+(h/2*1.3)+'" fill="'+c+'"/>'; },
-  'ng-vierkant':function(x,y,w,h,c){ return '<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="1.6" fill="'+c+'"/>'; },
-  'ng-punt':    function(x,y,w,h,c){ return '<path d="M'+(x-w/2)+','+(y+h/2)+' L'+x+','+(y-h/2*1.7)+' L'+(x+w/2)+','+(y+h/2)+' Z" fill="'+c+'"/>'; },
-  'ng-amandel': function(x,y,w,h,c){ return '<path d="M'+(x-w/2)+','+(y+h/2)+' q0,-'+(h*1.2)+' '+(w/2)+',-'+(h*1.25)+' q'+(w/2)+','+(h*0.05)+' '+(w/2)+','+(h*1.25)+' Z" fill="'+c+'"/>'; }
+/* ---------------- nagels ----------------
+   Een nagel is geen bolletje: nagelriem bovenaan, zijwanden, een vrije rand
+   onderaan, glans linksboven. De nagelkunst wordt binnen de nagel bijgesneden.
+*/
+var NGN = 0;
+var NAGELPAD = {
+  'ng-rond': function(w,h){ var a=w/2, b=h/2;
+    return 'M'+(-a)+','+(-b*0.62)+' Q'+(-a)+','+(-b)+' 0,'+(-b)+
+           ' Q'+a+','+(-b)+' '+a+','+(-b*0.62)+
+           ' L'+a+','+(b*0.48)+' Q'+a+','+b+' 0,'+b+
+           ' Q'+(-a)+','+b+' '+(-a)+','+(b*0.48)+' Z'; },
+  'ng-ovaal': function(w,h){ var a=w/2*0.94, b=h/2*1.04;
+    return 'M'+(-a)+','+(-b*0.5)+' Q'+(-a*1.02)+','+(-b)+' 0,'+(-b)+
+           ' Q'+(a*1.02)+','+(-b)+' '+a+','+(-b*0.5)+
+           ' Q'+(a*0.96)+','+(b*0.55)+' 0,'+b+
+           ' Q'+(-a*0.96)+','+(b*0.55)+' '+(-a)+','+(-b*0.5)+' Z'; },
+  'ng-vierkant': function(w,h){ var a=w/2, b=h/2;
+    return 'M'+(-a)+','+(-b*0.7)+' Q'+(-a)+','+(-b)+' '+(-a*0.55)+','+(-b)+
+           ' L'+(a*0.55)+','+(-b)+' Q'+a+','+(-b)+' '+a+','+(-b*0.7)+
+           ' L'+a+','+(b*0.78)+' Q'+a+','+b+' '+(a*0.7)+','+b+
+           ' L'+(-a*0.7)+','+b+' Q'+(-a)+','+b+' '+(-a)+','+(b*0.78)+' Z'; },
+  'ng-amandel': function(w,h){ var a=w/2, b=h/2*1.06;
+    return 'M'+(-a)+','+(-b*0.55)+' Q'+(-a)+','+(-b)+' 0,'+(-b)+
+           ' Q'+a+','+(-b)+' '+a+','+(-b*0.55)+
+           ' Q'+(a*0.78)+','+(b*0.42)+' 0,'+b+
+           ' Q'+(-a*0.78)+','+(b*0.42)+' '+(-a)+','+(-b*0.55)+' Z'; },
+  'ng-punt': function(w,h){ var a=w/2, b=h/2*1.14;
+    return 'M'+(-a)+','+(-b*0.5)+' Q'+(-a)+','+(-b)+' 0,'+(-b)+
+           ' Q'+a+','+(-b)+' '+a+','+(-b*0.5)+
+           ' L'+(a*0.34)+','+(b*0.55)+' Q'+(a*0.12)+','+b+' 0,'+b+
+           ' Q'+(-a*0.12)+','+b+' '+(-a*0.34)+','+(b*0.55)+' Z'; }
 };
+/* nagelkunst, getekend op een nagel van 10 bij 10 en bijgesneden door de nagelvorm */
 function nagelKunst(id, x, y, w, h){
   if(!id) return '';
   var s = '';
-  /* alles getekend op een nagel van 11 bij 11, daarna geschaald naar de echte nagel */
-  if(id==='nk-french')  s = '<path d="M-5.5,-4.5 q5.5,-3.5 11,0 q-5.5,4.5 -11,0 Z" fill="#fff"/>';
-  else if(id==='nk-stip')    s = '<circle cx="0.6" cy="-0.8" r="1.7" fill="#fff"/><circle cx="-2.4" cy="2.4" r="1.2" fill="#fff"/>';
-  else if(id==='nk-streep')  s = '<path d="M-4.6,-1.8 h9.2 M-4.6,1.8 h9.2" stroke="#fff" stroke-width="1.4"/>';
-  else if(id==='nk-ster')    s = '<path d="M0,-4 l1.2,2.5 2.8,.3 -2,1.9 .6,2.7 -2.6,-1.4 -2.6,1.4 .6,-2.7 -2,-1.9 2.8,-.3 Z" fill="#fff6c9"/>';
-  else if(id==='nk-hart')    s = '<path d="M0,3 q-3.4,-2.6 -3.4,-5 q0,-2.4 3.4,-1 q3.4,-1.4 3.4,1 q0,2.4 -3.4,5 Z" fill="#fff"/>';
-  else if(id==='nk-glitter') s = '<circle cx="-2.4" cy="-1.4" r="1" fill="#fff"/><circle cx="1.8" cy="1" r="1" fill="#fff"/>'+
-                                 '<circle cx="0" cy="-3.4" r="0.9" fill="#fff6c9"/><circle cx="2.8" cy="-2.4" r="0.9" fill="#fff"/>';
+  if(id==='nk-french')  s = '<path d="M-7,2 q7,-3 14,0 L7,9 L-7,9 Z" fill="#fff"/>';
+  else if(id==='nk-stip')    s = '<circle cx="0.4" cy="-1" r="1.7" fill="#fff"/><circle cx="-2.4" cy="2.2" r="1.2" fill="#fff"/>';
+  else if(id==='nk-streep')  s = '<path d="M-7,-1.8 h14 M-7,1.8 h14" stroke="#fff" stroke-width="1.3"/>';
+  else if(id==='nk-ster')    s = '<path d="M0,-3.6 l1.1,2.3 2.5,.3 -1.8,1.7 .5,2.5 -2.3,-1.3 -2.3,1.3 .5,-2.5 -1.8,-1.7 2.5,-.3 Z" fill="#fff6c9"/>';
+  else if(id==='nk-hart')    s = '<path d="M0,2.8 q-3.1,-2.4 -3.1,-4.6 q0,-2.2 3.1,-.9 q3.1,-1.3 3.1,.9 q0,2.2 -3.1,4.6 Z" fill="#fff"/>';
+  else if(id==='nk-glitter') s = '<circle cx="-2.3" cy="-1.4" r="1" fill="#fff"/><circle cx="1.7" cy="1" r="1" fill="#fff"/>'+
+                                 '<circle cx="0.2" cy="-3.2" r="0.8" fill="#fff6c9"/><circle cx="2.6" cy="-2.2" r="0.8" fill="#fff"/>'+
+                                 '<circle cx="-1.4" cy="2.6" r="0.7" fill="#fff6c9"/>';
   else if(id==='nk-regenboog'){ var k=['#ff7aa8','#ffc94d','#7fd9c3','#9a6fcc'];
-    for(var i=0;i<4;i++) s += '<rect x="'+(-5+i*2.5)+'" y="-5" width="2.5" height="10" fill="'+k[i]+'" opacity=".92"/>'; }
+    for(var i=0;i<4;i++) s += '<rect x="'+(-7+i*3.5)+'" y="-8" width="3.5" height="16" fill="'+k[i]+'" opacity=".95"/>'; }
   if(!s) return '';
-  var sch = Math.min(w, h) / 10;
+  var sch = Math.min(w, h) / 9.5;
   return '<g transform="translate('+x+','+y+') scale('+sch.toFixed(3)+')">'+s+'</g>';
+}
+/* een complete nagel */
+function nagelSvg(vormId, x, y, w, h, kleur, kunst, rot){
+  var maak = NAGELPAD[vormId] || NAGELPAD['ng-rond'];
+  var d = maak(w, h), id = 'ng' + (++NGN);
+  var s = '<g transform="translate('+x+','+y+')'+(rot?' rotate('+rot+')':'')+'">';
+  s += '<path d="'+d+'" fill="'+kleur+'"/>';
+  if(kunst){
+    s += '<clipPath id="'+id+'"><path d="'+d+'"/></clipPath>';
+    s += '<g clip-path="url(#'+id+')">'+nagelKunst(kunst, 0, 0, w, h)+'</g>';
+  }
+  /* glans linksboven en een lichte veeg langs de nagelriem */
+  s += '<ellipse cx="'+(-w*0.2).toFixed(2)+'" cy="'+(-h*0.14).toFixed(2)+'" rx="'+(w*0.17).toFixed(2)+
+       '" ry="'+(h*0.24).toFixed(2)+'" fill="#fff" opacity=".4"/>';
+  s += '<path d="M'+(-w*0.3).toFixed(2)+','+(-h*0.33).toFixed(2)+' q'+(w*0.3).toFixed(2)+',-'+(h*0.1).toFixed(2)+
+       ' '+(w*0.6).toFixed(2)+',0" stroke="#fff" stroke-width="'+(w*0.1).toFixed(2)+'" fill="none" opacity=".32"/>';
+  /* zachte rand zodat de nagel van de vinger loskomt */
+  s += '<path d="'+d+'" fill="none" stroke="rgba(120,70,70,.22)" stroke-width="'+(w*0.08).toFixed(2)+'"/>';
+  return s + '</g>';
 }
 
 /* een hangende hand met nagels. Oorsprong = de pols; sp=-1 spiegelt. */
 function handLaagSvg(look, cx, cy, sp){
-  var nv = NAGELVORM[look.nagelvorm] || NAGELVORM['ng-rond'];
+  var vorm = look.nagelvorm || 'ng-rond';
   var lak = look.nagellak ? kleurVan(look.nagellak) : null;
-  var kl = lak || '#f3b9a8';
+  var kl = lak || '#f0b3a2';
+  var kunst = lak ? look.nagelkunst : null;
   var s = '';
-  /* duim aan de binnenkant, half achter de palm */
+  /* duim aan de binnenkant */
   s += '<path d="M-11,8 Q-17.5,12 -17.5,20" stroke="'+HUID+'" stroke-width="8" stroke-linecap="round" fill="none"/>';
-  var dnx = -17.5, dny = 21;
-  s += nv(dnx, dny, 5, 6, kl);
-  if(lak) s += nagelKunst(look.nagelkunst, dnx, dny, 5, 6);
-  /* vier vingers */
+  s += '<path d="M-14.6,15.5 q-2.6,2 -2.6,5" stroke="'+HUID_D+'" stroke-width="1" fill="none" opacity=".45"/>';
+  s += nagelSvg(vorm, -17.1, 19.8, 5.1, 6.2, kl, kunst, -28);
+  /* vier vingers, met een knokkelplooi */
   var v = [{x:-8.4,tip:40},{x:-2.8,tip:43.5},{x:2.8,tip:42},{x:8.4,tip:37}];
   for(var i=0;i<v.length;i++){
     s += '<path d="M'+v[i].x+',22 V'+v[i].tip+'" stroke="'+HUID+'" stroke-width="7.6" stroke-linecap="round" fill="none"/>';
-    var ny = v[i].tip - 1.8;
-    s += nv(v[i].x, ny, 5.2, 6.4, kl);
-    if(lak) s += nagelKunst(look.nagelkunst, v[i].x, ny, 5.2, 6.4);
-    s += '<ellipse cx="'+(v[i].x-0.7)+'" cy="'+(ny-1.3)+'" rx="0.8" ry="1.4" fill="#fff" opacity=".4"/>';
+    s += '<path d="M'+(v[i].x-2.6)+','+(v[i].tip-11)+' q2.6,1.6 5.2,0" stroke="'+HUID_D+
+         '" stroke-width="0.9" fill="none" opacity=".4"/>';
+    s += nagelSvg(vorm, v[i].x, v[i].tip - 2.1, 5.3, 6.2, kl, kunst);
   }
   /* handpalm bovenop de vingeraanzetten */
   s += '<path d="M-13,2 q0,-9 13,-9 q13,0 13,9 l0,13 q0,11 -13,11 q-13,0 -13,-11 Z" fill="'+HUID+'"/>';
   s += '<path d="M-8,14 q8,4 16,0" stroke="'+HUID_D+'" stroke-width="1.3" fill="none" opacity=".4"/>';
+  s += '<path d="M-10,6 q4,3 9,3" stroke="'+HUID_D+'" stroke-width="1" fill="none" opacity=".3"/>';
   return '<g transform="translate('+cx+','+cy+') scale('+(sp||1)+',1)">'+s+'</g>';
 }
 
-/* ---------------- gezicht ---------------- */
+/* ---------------- gezicht ----------------
+   De uitdrukking stuurt drie dingen tegelijk: de wenkbrauwen, hoeveel
+   het ooglid het oog bedekt, en de mond. Make-up blijft er los van staan.
+*/
+var UITDRUKKING = {
+  'ui-gewoon':  {naam:'Gewoon'},
+  'ui-glimlach':{naam:'Glimlach'},
+  'ui-lach':    {naam:'Lacht'},
+  'ui-boos':    {naam:'Boos'},
+  'ui-sip':     {naam:'Sip'},
+  'ui-knipoog': {naam:'Knipoog'}
+};
+function brauwPaden(u){
+  if(u==='ui-glimlach') return ['M177,129 q13,-8 27,-2', 'M216,127 q13,-6 27,2'];
+  if(u==='ui-lach')     return ['M176,125 q14,-9 28,-2', 'M216,123 q14,-7 28,2'];
+  if(u==='ui-boos')     return ['M176,124 q14,4 28,12',  'M216,136 q14,-8 28,-12'];
+  if(u==='ui-sip')      return ['M177,134 q13,-7 27,-13','M216,121 q13,6 27,13'];
+  if(u==='ui-knipoog')  return ['M177,125 q13,-8 27,-1', 'M216,129 q13,-6 27,2'];
+  return ['M177,131 q13,-8 27,-2', 'M216,129 q13,-6 27,2'];
+}
+/* een oog; kant is -1 (links in beeld) of 1 (rechts) */
+function oogSvg(x, og, u, kant){
+  var y = 152, s = '';
+  if(u === 'ui-knipoog' && kant === -1){
+    s += '<path d="M'+(x-13)+','+(y-1)+' q13,10 26,0" stroke="#3a2630" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M'+(x-11)+','+(y+4)+' l-3,4 M'+x+','+(y+6)+' l0,4.5 M'+(x+11)+','+(y+4)+' l3,4" '+
+         'stroke="#3a2630" stroke-width="2" stroke-linecap="round"/>';
+    return s;
+  }
+  s += '<ellipse cx="'+x+'" cy="'+y+'" rx="14" ry="11" fill="#fffdfd"/>';
+  s += '<ellipse cx="'+x+'" cy="'+y+'" rx="14" ry="11" fill="none" stroke="rgba(90,60,70,.12)" stroke-width="1"/>';
+  s += '<circle cx="'+x+'" cy="'+y+'" r="8.6" fill="'+og+'"/>';
+  s += '<circle cx="'+x+'" cy="'+y+'" r="8.6" fill="none" stroke="rgba(30,20,30,.22)" stroke-width="1.2"/>';
+  s += '<circle cx="'+x+'" cy="'+(y+1.4)+'" r="4.1" fill="#241a22"/>';
+  s += '<circle cx="'+(x-3.1)+'" cy="'+(y-3.4)+'" r="2.5" fill="#fff"/>';
+  s += '<circle cx="'+(x+3.4)+'" cy="'+(y+3.2)+'" r="1.2" fill="#fff" opacity=".7"/>';
+  /* ooglid dat het oog deels bedekt */
+  if(u==='ui-lach' || u==='ui-glimlach'){
+    var hoog = (u==='ui-lach') ? 8 : 5.5;
+    s += '<path d="M'+(x-15)+','+(y+11-hoog)+' q15,-'+(hoog+3)+' 30,0 L'+(x+15)+','+(y+13)+' L'+(x-15)+','+(y+13)+' Z" fill="'+HUID+'"/>';
+  }
+  if(u==='ui-boos'){
+    var ix = kant * 16;
+    s += '<path d="M'+(x-16)+','+(y-13)+' L'+(x+16)+','+(y-13)+' L'+(x+(kant<0?16:16))+','+
+         (kant<0 ? y-1 : y-7)+' L'+(x-16)+','+(kant<0 ? y-7 : y-1)+' Z" fill="'+HUID+'"/>';
+  }
+  if(u==='ui-sip'){
+    s += '<path d="M'+(x-16)+','+(y-13)+' L'+(x+16)+','+(y-13)+' L'+(x+16)+','+(y-5)+' q-16,-4 -32,0 Z" fill="'+HUID+'"/>';
+  }
+  return s;
+}
+function mondSvg(u, lk){
+  if(u==='ui-glimlach')
+    return '<path d="M194,184 q8,-5 16,-2 q8,-3 16,2 q-5,15 -16,15 q-11,0 -16,-15 Z" fill="'+lk+'"/>'+
+           '<path d="M197,187 q13,5 26,0" stroke="#fff" stroke-width="1.3" fill="none" opacity=".4"/>';
+  if(u==='ui-lach')
+    return '<path d="M191,180 q19,-8 38,0 q-2,28 -19,28 q-17,0 -19,-28 Z" fill="'+lk+'"/>'+
+           '<path d="M195,184 q15,-6 30,0 q-2,22 -15,22 q-13,0 -15,-22 Z" fill="#7d2d40"/>'+
+           '<path d="M196.5,185 q13.5,-5 27,0 q-1,7 -13.5,7 q-12.5,0 -13.5,-7 Z" fill="#fffaf8"/>'+
+           '<path d="M210,185 v6" stroke="#e9dcd8" stroke-width="0.9"/>'+
+           '<path d="M202,197 q8,-5 16,0 q-2,9 -8,9 q-6,0 -8,-9 Z" fill="#e8718a"/>'+
+           '<path d="M205,199 q5,3 10,0" stroke="#d85f7a" stroke-width="1.1" fill="none"/>';
+  if(u==='ui-boos')
+    return '<path d="M197,196 q13,-10 26,0" stroke="'+lk+'" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+           '<path d="M205,180 q5,-3 10,0" stroke="'+HUID_D+'" stroke-width="1.6" fill="none" opacity=".5"/>';
+  if(u==='ui-sip')
+    return '<path d="M200,186 q10,-4 20,0 q-2,5 -10,5 q-8,0 -10,-5 Z" fill="'+lk+'"/>'+
+           '<path d="M198,190 q12,-2 24,0 q-3,11 -12,11 q-9,0 -12,-11 Z" fill="'+lk+'"/>'+
+           '<path d="M201,192 q9,3 18,0" stroke="#fff" stroke-width="1.3" fill="none" opacity=".38"/>'+
+           '<path d="M200,189 q10,-2 20,0" stroke="'+schaduwVan(lk)+'" stroke-width="1.2" fill="none" opacity=".6"/>';
+  if(u==='ui-knipoog')
+    return '<path d="M196,185 q7,-5 14,-2 q8,-4 15,3 q-6,13 -15,13 q-9,0 -14,-14 Z" fill="'+lk+'"/>'+
+           '<path d="M199,188 q12,4 23,-1" stroke="#fff" stroke-width="1.3" fill="none" opacity=".4"/>';
+  /* gewoon */
+  return '<path d="M198,186 q6,-5 12,-1 q6,-4 12,1 q-6,12 -12,12 q-6,0 -12,-12 Z" fill="'+lk+'"/>'+
+         '<path d="M200,188 q10,4 20,0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".42"/>';
+}
+function wimperSvg(look, dicht){
+  if(!look.wimpers) return '';
+  var L = (look.wimpers==='wp-natuur') ? 5 : (look.wimpers==='wp-lang' ? 8 : 9.5);
+  var n = (look.wimpers==='wp-dramatisch') ? 4 : 3;
+  var kl = '#2f2029', s = '';
+  /* startpunten op de ooglijn, van de buitenhoek naar binnen, met hun richting */
+  var pts = [[177.5,148.5,-0.70,-0.71],[182.5,144.2,-0.48,-0.88],[188,141.6,-0.24,-0.97],[193.5,140.4,-0.06,-1]];
+  for(var i=0;i<n;i++){
+    var p = pts[i], dx = p[2]*L, dy = p[3]*L, dk = (2.3 - i*0.22).toFixed(2);
+    if(!dicht) s += '<path d="M'+p[0]+','+p[1]+' q'+(dx*0.4).toFixed(1)+','+(dy*0.78).toFixed(1)+
+      ' '+dx.toFixed(1)+','+dy.toFixed(1)+'" stroke="'+kl+'" stroke-width="'+dk+'" fill="none" stroke-linecap="round"/>';
+    var mx = 420 - p[0];
+    s += '<path d="M'+mx+','+p[1]+' q'+(-dx*0.4).toFixed(1)+','+(dy*0.78).toFixed(1)+
+      ' '+(-dx).toFixed(1)+','+dy.toFixed(1)+'" stroke="'+kl+'" stroke-width="'+dk+'" fill="none" stroke-linecap="round"/>';
+  }
+  return s;
+}
 function gezichtSvg(look){
   var og = OOGKLEUR[look.ogen] || OOGKLEUR['og-blauw'];
-  var s = '';
-  var ogenY = 152, lx = 190, rx = 230;
-  /* oogschaduw onder de wenkbrauw */
+  var u = look.gezicht || 'ui-gewoon';
+  var dicht = (u==='ui-knipoog');
+  var s = '', lx = 190, rx = 230, ogenY = 152;
+
+  /* ogen met ooglid */
+  s += oogSvg(lx, og, u, -1);
+  s += oogSvg(rx, og, u, 1);
+
+  /* oogschaduw ligt op het lid, dus bovenop het oog */
   if(look.oogschaduw){
     var osk = kleurVan(look.oogschaduw);
-    s += '<path d="M174,150 q16,-22 32,-2 q-16,8 -32,2 Z" fill="'+osk+'" opacity=".78"/>'+
-         '<path d="M214,148 q16,-20 32,2 q-16,6 -32,-2 Z" fill="'+osk+'" opacity=".78"/>';
+    if(!dicht) s += '<path d="M174,150 q16,-23 32,-2 q-16,9 -32,2 Z" fill="'+osk+'" opacity=".75"/>';
+    s += '<path d="M214,148 q16,-21 32,2 q-16,7 -32,-2 Z" fill="'+osk+'" opacity=".75"/>';
+    if(dicht) s += '<path d="M174,150 q16,-23 32,-2 q-16,9 -32,2 Z" fill="'+osk+'" opacity=".55"/>';
   }
-  /* oogwit */
-  s += '<ellipse cx="'+lx+'" cy="'+ogenY+'" rx="14" ry="11" fill="#fffdfd"/>'+
-       '<ellipse cx="'+rx+'" cy="'+ogenY+'" rx="14" ry="11" fill="#fffdfd"/>';
-  /* iris + pupil */
-  s += '<circle cx="'+lx+'" cy="'+ogenY+'" r="8.4" fill="'+og+'"/><circle cx="'+lx+'" cy="'+ogenY+'" r="4" fill="#241a22"/>'+
-       '<circle cx="'+(lx-3)+'" cy="'+(ogenY-3.4)+'" r="2.4" fill="#fff"/>'+
-       '<circle cx="'+rx+'" cy="'+ogenY+'" r="8.4" fill="'+og+'"/><circle cx="'+rx+'" cy="'+ogenY+'" r="4" fill="#241a22"/>'+
-       '<circle cx="'+(rx-3)+'" cy="'+(ogenY-3.4)+'" r="2.4" fill="#fff"/>';
+  /* ooglidplooi */
+  s += '<path d="M178,140 q12,-7 24,-1" stroke="'+HUID_D+'" stroke-width="1.5" fill="none" opacity=".4"/>'+
+       '<path d="M218,139 q12,-6 24,1" stroke="'+HUID_D+'" stroke-width="1.5" fill="none" opacity=".4"/>';
+
   /* ooglijn */
   var el_ = look.eyeliner ? kleurVan(look.eyeliner) : '#5c3b4a';
   var dik = look.eyeliner ? 3.2 : 2;
-  s += '<path d="M176,150 q14,-11 28,-1" stroke="'+el_+'" stroke-width="'+dik+'" fill="none" stroke-linecap="round"/>'+
-       '<path d="M216,149 q14,-10 28,1" stroke="'+el_+'" stroke-width="'+dik+'" fill="none" stroke-linecap="round"/>';
-  if(look.eyeliner === 'el-vleugel' || (look.eyeliner && look.eyelinerVleugel))
-    s += '<path d="M176,150 l-8,-5" stroke="'+el_+'" stroke-width="3" stroke-linecap="round"/>'+
-         '<path d="M244,150 l8,-5" stroke="'+el_+'" stroke-width="3" stroke-linecap="round"/>';
-  /* wimpers */
-  if(look.wimpers){
-    var lang = look.wimpers==='wp-lang' || look.wimpers==='wp-dramatisch';
-    var n = look.wimpers==='wp-dramatisch' ? 5 : 3, L = lang ? 9 : 6;
-    for(var i=0;i<n;i++){
-      var t = i/(n-1);
-      s += '<path d="M'+(178+t*8)+','+(148-t*2)+' l'+(-3-t*2)+',-'+L+'" stroke="#2f2029" stroke-width="2" stroke-linecap="round"/>';
-      s += '<path d="M'+(242-t*8)+','+(148-t*2)+' l'+(3+t*2)+',-'+L+'" stroke="#2f2029" stroke-width="2" stroke-linecap="round"/>';
-    }
+  if(!dicht) s += '<path d="M176,150 q14,-11 28,-1" stroke="'+el_+'" stroke-width="'+dik+'" fill="none" stroke-linecap="round"/>';
+  s += '<path d="M216,149 q14,-10 28,1" stroke="'+el_+'" stroke-width="'+dik+'" fill="none" stroke-linecap="round"/>';
+  if(look.eyeliner){
+    if(!dicht) s += '<path d="M176,150 l-7,-4.5" stroke="'+el_+'" stroke-width="2.8" stroke-linecap="round"/>';
+    s += '<path d="M244,150 l7,-4.5" stroke="'+el_+'" stroke-width="2.8" stroke-linecap="round"/>';
   }
+  s += wimperSvg(look, dicht);
+
   /* wenkbrauwen */
-  s += '<path d="M177,131 q13,-8 27,-2" stroke="#8a6550" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>'+
-       '<path d="M216,129 q13,-6 27,2" stroke="#8a6550" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".8"/>';
-  /* neus */
-  s += '<path d="M208,168 q4,6 -2,8" stroke="'+HUID_D+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-  /* blush */
+  var br = brauwPaden(u);
+  s += '<path d="'+br[0]+'" stroke="#8a6550" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".82"/>'+
+       '<path d="'+br[1]+'" stroke="#8a6550" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".82"/>';
+
+  /* neus met een zacht schaduwtje */
+  s += '<path d="M207,166 q5,7 -2,9" stroke="'+HUID_D+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+       '<ellipse cx="210" cy="170" rx="7" ry="4" fill="'+HUID_D+'" opacity=".18"/>';
+
+  /* blos */
+  var blosGroot = (u==='ui-lach' || u==='ui-glimlach') ? 1.15 : 1;
   if(look.blush){
     var bk = kleurVan(look.blush);
-    s += '<ellipse cx="174" cy="176" rx="12" ry="7" fill="'+bk+'" opacity=".5"/>'+
-         '<ellipse cx="246" cy="176" rx="12" ry="7" fill="'+bk+'" opacity=".5"/>';
+    s += '<ellipse cx="174" cy="176" rx="'+(12*blosGroot).toFixed(1)+'" ry="'+(7*blosGroot).toFixed(1)+'" fill="'+bk+'" opacity=".5"/>'+
+         '<ellipse cx="246" cy="176" rx="'+(12*blosGroot).toFixed(1)+'" ry="'+(7*blosGroot).toFixed(1)+'" fill="'+bk+'" opacity=".5"/>';
   } else {
-    s += '<ellipse cx="174" cy="176" rx="10" ry="6" fill="'+BLOS+'" opacity=".3"/>'+
-         '<ellipse cx="246" cy="176" rx="10" ry="6" fill="'+BLOS+'" opacity=".3"/>';
+    s += '<ellipse cx="174" cy="176" rx="'+(10*blosGroot).toFixed(1)+'" ry="'+(6*blosGroot).toFixed(1)+'" fill="'+BLOS+'" opacity=".3"/>'+
+         '<ellipse cx="246" cy="176" rx="'+(10*blosGroot).toFixed(1)+'" ry="'+(6*blosGroot).toFixed(1)+'" fill="'+BLOS+'" opacity=".3"/>';
   }
   /* mond */
-  var lk = look.lippen ? kleurVan(look.lippen) : '#d9707f';
-  s += '<path d="M198,188 q6,-5 12,-1 q6,-4 12,1 q-6,12 -12,12 q-6,0 -12,-12 Z" fill="'+lk+'"/>'+
-       '<path d="M200,189 q10,5 20,0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".45"/>';
-  /* schminklook over alles */
+  s += mondSvg(u, look.lippen ? kleurVan(look.lippen) : '#d9707f');
+
   if(look.schmink) s += schminkSvg(look.schmink);
   return s;
 }
@@ -1092,6 +1228,12 @@ var OOGLIJST = [['Blauw','og-blauw'],['Bruin','og-bruin'],['Groen','og-groen'],[
 for(i=0;i<OOGLIJST.length;i++)
   voegToe({id:OOGLIJST[i][1], cat:'ogen', naam:OOGLIJST[i][0], prijs:(i<4?0:80), kleur:OOGKLEUR[OOGLIJST[i][1]]});
 
+/* ---------------- gezichtsuitdrukking: gratis ---------------- */
+var GEZICHTJES = [['Gewoon','ui-gewoon'],['Glimlach','ui-glimlach'],['Lacht','ui-lach'],
+                  ['Boos','ui-boos'],['Sip','ui-sip'],['Knipoog','ui-knipoog']];
+for(i=0;i<GEZICHTJES.length;i++)
+  voegToe({id:GEZICHTJES[i][1], cat:'gezicht', naam:GEZICHTJES[i][0], vorm:GEZICHTJES[i][1], prijs:0});
+
 /* ---------------- make-up ---------------- */
 kleurenReeks('oogschaduw','os',70,[
   ['Zacht roze','#f6b8cf'],['Perzik','#f7c3a0'],['Goud','#f0cb6a'],['Brons','#c98a4e'],
@@ -1194,6 +1336,7 @@ for(i=0;i<BGS.length;i++)
 
 /* ---------------- tabbladen van de studio ---------------- */
 var TABS = [
+  {cat:'gezicht',    naam:'Gezichtje',  veld:'gezicht'},
   {cat:'schmink',    naam:'Schmink',    veld:'schmink',    uit:true},
   {cat:'oogschaduw', naam:'Oogschaduw', veld:'oogschaduw', uit:true},
   {cat:'eyeliner',   naam:'Eyeliner',   veld:'eyeliner',   uit:true},
@@ -1849,12 +1992,16 @@ function previewVan(it){
     return '<svg viewBox="165 125 90 45">'+gezichtSvg({wimpers:it.vorm, ogen:S.look.ogen})+'</svg>';
   }
   if(it.cat==='nagelvorm' || it.cat==='nagelkunst'){
-    var nv = NAGELVORM[it.cat==='nagelvorm'? it.vorm : S.look.nagelvorm] || NAGELVORM['ng-rond'];
-    var basis = S.look.nagellak ? kleurVan(S.look.nagellak) : '#f6bfae';
-    var kunst = it.cat==='nagelkunst' ? it.vorm : S.look.nagelkunst;
-    return '<svg viewBox="0 0 40 40"><rect x="11" y="10" width="18" height="26" rx="9" fill="#f8d3b4"/>'+
-      '<g transform="translate(20,18) scale(1.5) translate(-20,-18)">'+nv(20,18,11,11,basis)+
-      nagelKunst(kunst,20,18,11,11,basis)+'</g></svg>';
+    var vorm = (it.cat==='nagelvorm') ? it.vorm : (S.look.nagelvorm||'ng-rond');
+    var basis = S.look.nagellak ? kleurVan(S.look.nagellak) : '#f0b3a2';
+    var kunst = (it.cat==='nagelkunst') ? it.vorm : S.look.nagelkunst;
+    return '<svg viewBox="0 0 40 44"><rect x="12" y="6" width="16" height="34" rx="8" fill="'+HUIDTINT[S.look.huid][0]+'"/>'+
+      nagelSvg(vorm, 20, 26, 13, 16, basis, kunst)+'</svg>';
+  }
+  if(it.cat==='gezicht'){
+    var l = JSON.parse(JSON.stringify(S.look)); l.gezicht = it.vorm; l.schmink = null;
+    return '<svg viewBox="152 112 116 92"><ellipse cx="210" cy="150" rx="54" ry="60" fill="'+
+      HUIDTINT[S.look.huid][0]+'"/>'+gezichtSvg(l)+'</svg>';
   }
   if(it.cat==='ketting') return '<svg viewBox="180 215 60 45"><path d="M190,228 q0,0 0,0" fill="none"/>'+kettingSvg(it.vorm, it.kleur)+'</svg>';
   if(it.cat==='oorbel') return '<svg viewBox="255 150 32 36">'+oorbelSvg(it.vorm, it.kleur)+'</svg>';
