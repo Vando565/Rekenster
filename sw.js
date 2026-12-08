@@ -1,5 +1,5 @@
 /* Rekenster service worker — netwerk eerst, cache als reserve */
-var VERSIE = 'rekenster-1';
+var VERSIE = 'rekenster-2';
 var BESTANDEN = ['./', './index.html', './manifest.webmanifest', './icon.svg',
                  './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
