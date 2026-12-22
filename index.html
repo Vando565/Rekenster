@@ -89,6 +89,14 @@ body{
 .studioknop .ss{font-size:12.5px;opacity:.92;text-align:left}
 .studioknop svg{width:46px;height:62px;flex:0 0 auto}
 
+.wereldrij{display:flex;gap:8px;justify-content:center;max-width:620px;margin:0 auto 13px}
+.wereldrij button{flex:1;border:none;border-radius:16px;padding:9px 4px 8px;font-family:inherit;
+  font-size:13px;font-weight:700;background:var(--wit);color:var(--tekst);
+  box-shadow:0 3px 0 var(--tint-d);cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:1px;line-height:1.1}
+.wereldrij button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tint-d)}
+.wereldrij button.aan{background:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent-d)}
+.wereldrij .em{font-size:19px}
 .dagdoel{max-width:620px;margin:0 auto 12px;background:var(--wit);border-radius:18px;
   padding:11px 14px;box-shadow:0 3px 0 var(--tint-d)}
 .dagdoel .rij{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:7px}
@@ -276,6 +284,7 @@ input[type=range]{width:100%}
       </span>
       <span style="font-size:26px">💄</span>
     </button>
+    <div class="wereldrij" id="wereldRij"></div>
     <div class="dagdoel">
       <div class="rij"><span>Sterren vandaag</span><b id="dagTekst">0 / 100</b></div>
       <div class="balkje"><i id="dagBalk" style="width:0%"></i></div>
@@ -364,9 +373,35 @@ var WERELDEN = {
            accent2:'#5bbf9a', accent2D:'#3d9a77', bg1:'#e6f8ed', bg2:'#e1f4ee', bg3:'#ecf9f2',
            zacht:'#ecf9f2', lijn:'#d9eee2'}}
 };
+var KLEURTHEMA = {
+  roze:    {naam:'Roze',    thema:{tint:'#ffd9e8', tintD:'#ffbcd6', accent:'#e05a8a', accentD:'#c4376c',
+            accent2:'#b79ae8', accent2D:'#9a78d6', bg1:'#ffeef5', bg2:'#f6ecff', bg3:'#eef4ff',
+            zacht:'#fff4f9', lijn:'#f6e9f0'}},
+  blauw:   {naam:'Blauw',   thema:{tint:'#d6e8ff', tintD:'#aed0f5', accent:'#3f7fd1', accentD:'#2a5fa6',
+            accent2:'#6fb3e8', accent2D:'#4a8fc8', bg1:'#e8f2ff', bg2:'#e2ecff', bg3:'#edf6ff',
+            zacht:'#eef5ff', lijn:'#dde9f7'}},
+  groen:   {naam:'Groen',   thema:{tint:'#d2f0e0', tintD:'#a8dec2', accent:'#2fa36a', accentD:'#1e7a4e',
+            accent2:'#5bbf9a', accent2D:'#3d9a77', bg1:'#e6f8ed', bg2:'#e1f4ee', bg3:'#ecf9f2',
+            zacht:'#ecf9f2', lijn:'#d9eee2'}},
+  paars:   {naam:'Paars',   thema:{tint:'#e6dcfc', tintD:'#c9b6f2', accent:'#7c4fd1', accentD:'#5c34a8',
+            accent2:'#a98ae8', accent2D:'#8a68cc', bg1:'#f2ecff', bg2:'#ece4ff', bg3:'#f5f1ff',
+            zacht:'#f3eeff', lijn:'#e6dcf7'}},
+  oranje:  {naam:'Oranje',  thema:{tint:'#ffe4cc', tintD:'#ffc79b', accent:'#e8762f', accentD:'#bf5a1b',
+            accent2:'#f2a35e', accent2D:'#d4843f', bg1:'#fff1e4', bg2:'#ffeada', bg3:'#fff5ec',
+            zacht:'#fff2e6', lijn:'#f7e3d1'}},
+  turkoois:{naam:'Turkoois',thema:{tint:'#ccf0f2', tintD:'#9adfe3', accent:'#1f9aa8', accentD:'#137a86',
+            accent2:'#52c2cc', accent2D:'#37a0aa', bg1:'#e4f8fa', bg2:'#ddf4f6', bg3:'#eafafb',
+            zacht:'#eafafb', lijn:'#d5eef0'}},
+  neutraal:{naam:'Rustig',  thema:{tint:'#e3e8f2', tintD:'#c6d0e2', accent:'#5a6b8c', accentD:'#41506b',
+            accent2:'#8fa0bd', accent2D:'#6f82a3', bg1:'#f2f5fa', bg2:'#eef2f8', bg3:'#f6f8fc',
+            zacht:'#f3f6fb', lijn:'#e5eaf2'}}
+};
+var KLEURLIJST = ['roze','blauw','groen','paars','oranje','turkoois'];
 function wereldNu(){ return WERELDEN[S.wereld] || WERELDEN.studio; }
-function themaZetten(){
-  var t = wereldNu().thema, r = document.documentElement.style;
+function themaZetten(forceer){
+  var bron = forceer ? KLEURTHEMA[forceer]
+           : (S.kleur && KLEURTHEMA[S.kleur]) ? KLEURTHEMA[S.kleur] : wereldNu();
+  var t = bron.thema, r = document.documentElement.style;
   r.setProperty('--tint', t.tint);       r.setProperty('--tint-d', t.tintD);
   r.setProperty('--accent', t.accent);   r.setProperty('--accent-d', t.accentD);
   r.setProperty('--accent2', t.accent2); r.setProperty('--accent2-d', t.accent2D);
@@ -379,6 +414,7 @@ function themaZetten(){
 var STANDAARD = {
   naam:'',
   wereld:'',
+  kleur:'',
   sterren:0,
   gekocht:{},
   look:{
@@ -2085,27 +2121,27 @@ var MODI = [
   {id:'flits', naam:'Flitsbeelden', uitleg:'Hoeveel zag je?', ster:14,
    icon:ic('<rect x="6" y="10" width="36" height="28" rx="5" fill="#fff" stroke="#1f3864" stroke-width="2.5"/>'+
      '<rect x="13" y="17" width="7" height="7" rx="1" fill="#1f3864"/><rect x="22" y="17" width="7" height="7" rx="1" fill="#1f3864"/>'+
-     '<rect x="13" y="26" width="7" height="7" rx="1" fill="#1f3864"/><rect x="31" y="17" width="7" height="7" rx="1" fill="#e05a8a"/>')},
+     '<rect x="13" y="26" width="7" height="7" rx="1" fill="#1f3864"/><rect x="31" y="17" width="7" height="7" rx="1" fill="var(--accent)"/>')},
   {id:'splits', naam:'Splitshuisjes', uitleg:'7 is 3 en ...', ster:12,
-   icon:ic('<path d="M24,6 L42,20 L42,42 L6,42 L6,20 Z" fill="#fff" stroke="#e05a8a" stroke-width="2.5"/>'+
-     '<path d="M24,22 L24,42 M10,22 h28" stroke="#e05a8a" stroke-width="2.5"/>'+
+   icon:ic('<path d="M24,6 L42,20 L42,42 L6,42 L6,20 Z" fill="#fff" stroke="var(--accent)" stroke-width="2.5"/>'+
+     '<path d="M24,22 L24,42 M10,22 h28" stroke="var(--accent)" stroke-width="2.5"/>'+
      '<text x="24" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#4a2c3d">7</text>')},
   {id:'plusmin', naam:'Erbij en eraf', uitleg:'Plus- en minsommen', ster:12,
    icon:ic('<circle cx="16" cy="16" r="11" fill="#7fd9c3"/><path d="M16,10 v12 M10,16 h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>'+
-     '<circle cx="32" cy="32" r="11" fill="#ff8ab8"/><path d="M26,32 h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>')},
+     '<circle cx="32" cy="32" r="11" fill="var(--accent2)"/><path d="M26,32 h12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>')},
   {id:'ontbrek', naam:'Welk getal mist?', uitleg:'3 + ? = 7', ster:14,
-   icon:ic('<rect x="5" y="16" width="14" height="16" rx="3" fill="#b79ae8"/>'+
+   icon:ic('<rect x="5" y="16" width="14" height="16" rx="3" fill="var(--accent2)"/>'+
      '<path d="M22,24 h6" stroke="#4a2c3d" stroke-width="3"/>'+
-     '<rect x="30" y="16" width="14" height="16" rx="3" fill="#fff" stroke="#e05a8a" stroke-width="2.5" stroke-dasharray="4 3"/>'+
-     '<text x="37" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#e05a8a">?</text>')},
+     '<rect x="30" y="16" width="14" height="16" rx="3" fill="#fff" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="4 3"/>'+
+     '<text x="37" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">?</text>')},
   {id:'buren', naam:'Getallenlijn', uitleg:'Welk getal is weg?', ster:14,
    icon:ic('<path d="M5,28 h38" stroke="#4a2c3d" stroke-width="2.5"/>'+
      '<path d="M12,24 v8 M24,24 v8 M36,24 v8" stroke="#4a2c3d" stroke-width="2.5"/>'+
      '<circle cx="24" cy="16" r="7" fill="#ffc94d"/><text x="24" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#6b4a00">?</text>')},
   {id:'race', naam:'Sommenrace', uitleg:'Zoveel mogelijk op tijd', ster:8,
-   icon:ic('<circle cx="24" cy="26" r="15" fill="#fff" stroke="#e05a8a" stroke-width="2.5"/>'+
-     '<path d="M24,26 v-8 M24,26 l6,5" stroke="#e05a8a" stroke-width="2.8" stroke-linecap="round"/>'+
-     '<rect x="19" y="5" width="10" height="5" rx="2" fill="#e05a8a"/>')}
+   icon:ic('<circle cx="24" cy="26" r="15" fill="#fff" stroke="var(--accent)" stroke-width="2.5"/>'+
+     '<path d="M24,26 v-8 M24,26 l6,5" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>'+
+     '<rect x="19" y="5" width="10" height="5" rx="2" fill="var(--accent)"/>')}
 ];
 function modusVan(id){ for(var i=0;i<MODI.length;i++) if(MODI[i].id===id) return MODI[i]; return null; }
 
@@ -2682,6 +2718,13 @@ function tekenStart(){
   el('dagsterTekst').innerHTML = over > 0
     ? 'Nog <b>' + over + '</b> van de drie sterretjes van vandaag ⭐'
     : '<b>Alle drie de sterretjes binnen!</b> 🌟';
+  var kort = {studio:'Studio', monster:'Monster', raket:'Raket'};
+  var wr = '';
+  for(var wk in WERELDEN)
+    wr += '<button class="'+(S.wereld===wk?'aan':'')+'" onclick="wereldZet(\''+wk+'\')">'+
+          '<span class="em">'+WERELDEN[wk].emoji+'</span><span>'+kort[wk]+'</span></button>';
+  el('wereldRij').innerHTML = wr;
+
   var s = '';
   for(var i=0;i<MODI.length;i++){
     var m = MODI[i];
@@ -2719,7 +2762,30 @@ function naamKlaar(overslaan){
     var v = (el('naamIn') ? el('naamIn').value : '') || '';
     S.naam = v.trim().slice(0, 14);
   }
-  bewaren(); tekenStart(); wereldKiezen(true);
+  bewaren(); tekenStart(); kleurVragen(true);
+}
+function kleurKnop(k, eerste){
+  var th = KLEURTHEMA[k].thema, aan = (S.kleur === k);
+  return '<button onclick="kleurZet(\''+k+'\','+(eerste?'true':'false')+')" style="border:none;cursor:pointer;'+
+    'font-family:inherit;border-radius:18px;padding:14px 6px;color:#fff;font-weight:700;font-size:14px;'+
+    'background:linear-gradient(140deg,'+th.tintD+','+th.accent+');box-shadow:0 3px 0 '+th.accentD+';'+
+    (aan?'outline:3px solid '+th.accentD+';outline-offset:2px;':'')+'">'+KLEURTHEMA[k].naam+'</button>';
+}
+function kleurVragen(eerste){
+  var s = '<h3>Welke kleur wil je?</h3>'+
+    '<p style="font-size:14px;color:var(--grijs);margin:0 0 12px">Zo ziet de hele app eruit. Je kan later nog wisselen.</p>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px">';
+  for(var i=0;i<KLEURLIJST.length;i++) s += kleurKnop(KLEURLIJST[i], eerste);
+  s += '</div>';
+  if(!eerste) s += '<div class="dlgknoppen">'+
+    '<button class="knop klein" onclick="S.kleur=\'\';themaZetten();bewaren();dlgSluit();naar(SCHERM)">Volg de wereld</button>'+
+    '<button class="knop klein prim" onclick="dlgSluit()">Klaar</button></div>';
+  dlgOpen(s);
+}
+function kleurZet(k, eerste){
+  S.kleur = k; themaZetten(); bewaren();
+  if(eerste){ dlgSluit(); wereldKiezen(true); }
+  else { if(['start','studio','ouders'].indexOf(SCHERM)>=0) naar(SCHERM); kleurVragen(false); }
 }
 function wereldKaartje(id){
   var w = WERELDEN[id], t = w.thema;
@@ -2739,7 +2805,9 @@ function wereldKiezen(eerste){
     (eerste ? 'Je verdient sterren met rekenen. Waar wil je ze aan uitgeven?'
             : 'Je sterren en alles wat je al kocht blijven behouden.')+'</p>'+
     wereldKaartje('studio') + wereldKaartje('monster') + wereldKaartje('raket') +
-    (eerste ? '' : '<div class="dlgknoppen"><button class="knop klein" onclick="dlgSluit()">Terug</button></div>'));
+    (eerste ? '' : '<div class="dlgknoppen">'+
+      '<button class="knop klein" onclick="kleurVragen(false)">🎨 Kleur van de app</button>'+
+      '<button class="knop klein" onclick="dlgSluit()">Terug</button></div>'));
 }
 function wereldZet(id){
   S.wereld = id; TAB = tabsNu()[0].cat; ZOOMSTAND = 'heel';
@@ -2867,6 +2935,15 @@ function tekenOuders(){
       '<button class="chip'+(S.wereld==='raket'?' aan':'')+'" onclick="wereldZet(\'raket\')">🚀 Raket</button>'+
     '</div></div>';
 
+  s += '<div class="kaart"><h3>Kleur van de app</h3>'+
+    '<p style="font-size:13px;color:var(--grijs);margin:0 0 8px">Nu: <b>'+
+    (S.kleur ? KLEURTHEMA[S.kleur].naam : 'volgt de wereld')+'</b>.</p>'+
+    '<div class="chips"><button class="chip'+(S.kleur?'':' aan')+'" onclick="S.kleur=\'\';themaZetten();bewaren();tekenOuders()">Volg de wereld</button>';
+  for(var ki=0;ki<KLEURLIJST.length;ki++){ var kk = KLEURLIJST[ki];
+    s += '<button class="chip'+(S.kleur===kk?' aan':'')+'" onclick="S.kleur=\''+kk+'\';themaZetten();bewaren();tekenOuders()">'+
+         KLEURTHEMA[kk].naam+'</button>'; }
+  s += '</div></div>';
+
   s += '<div class="kaart"><h3>Sterren</h3><p style="font-size:14px;color:#9b8491;margin:0 0 8px">Nu: <b>'+S.sterren+'</b></p>'+
     '<div class="chips"><button class="chip" onclick="sterrenZet(-25)">−25</button>'+
     '<button class="chip" onclick="sterrenZet(25)">+25</button>'+
@@ -2930,7 +3007,7 @@ function allesWissen(){
   var geldig = S.dag.trio.filter(function(x){ return !!modusVan(x); });
   if(geldig.length !== 3){ S.dag.trio = kiesTrio(S.dag.datum); S.dag.gedaan = []; bewaren(); }
   if(!S.flitstijd) S.flitstijd = 1600;
-  if(!S.wereld){ S.wereld = 'studio'; themaZetten(); sterrenTonen(); tekenStart(); naamVragen(); }
+  if(!S.wereld){ S.wereld = 'studio'; themaZetten('neutraal'); sterrenTonen(); tekenStart(); naamVragen(); }
   else { themaZetten(); sterrenTonen(); tekenStart(); }
   if('serviceWorker' in navigator){
     try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
