@@ -393,7 +393,7 @@ var STANDAARD = {
   flitstijd:1600,
   mlook:{lijf:'ml-0', ogen:'mo-1', mond:'mm-0', horens:null, vleugels:null, staart:null,
          poten:'mp-0', patroon:null, kleur:'kl-8', kleur2:'kl-6', achtergrond:'bg-lila'},
-  rlook:{neus:'rn-0', romp:'rr-0', vinnen:'rv-0', boosters:null, raam:'rw-0', sticker:null,
+  rlook:{neus:'rn-punt', romp:'rr-recht', vinnen:'rv-klein', boosters:null, raam:'rw-rond', sticker:null,
          kleur:'kl-12', kleur2:'kl-2', achtergrond:'bg-nacht'},
   mix:[],
   gezien:{},
@@ -2440,6 +2440,7 @@ function zoomRij(){
     s += '<button class="zoomknop'+(k===ZOOMSTAND?' aan':'')+'" id="zm-'+k+'" onclick="zoomZet(\''+k+'\')" title="'+
          (titels[k]||k)+'">'+(emoji[k]||'🔍')+'</button>';
   s += '<button class="zoomknop" onclick="atelierOpenen()" title="Kleuren mengen">🎨</button>';
+  s += '<button class="zoomknop" onclick="wereldKiezen()" title="Een andere wereld kiezen">🔄</button>';
   el('zoomRij').innerHTML = s;
 }
 
@@ -2726,7 +2727,7 @@ function wereldKiezen(eerste){
 function wereldZet(id){
   S.wereld = id; TAB = tabsNu()[0].cat; ZOOMSTAND = 'heel';
   themaZetten(); bewaren(); dlgSluit();
-  naar(SCHERM === 'ouders' ? 'ouders' : 'start');
+  naar(SCHERM === 'ouders' ? 'ouders' : (SCHERM === 'studio' ? 'studio' : 'start'));
   melding(WERELDEN[id].naam + ' gekozen!');
 }
 
