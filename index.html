@@ -151,6 +151,17 @@ body{
 .zoomknop.aan{background:var(--accent);color:#fff;box-shadow:0 2px 0 var(--accent-d)}
 .studiobalk{flex:0 0 auto;background:rgba(255,255,255,.82);border-top:2px solid var(--tint-d);
   padding-bottom:env(safe-area-inset-bottom)}
+.plekrij{display:flex;gap:7px;align-items:center;padding:9px 10px 2px;overflow-x:auto;scrollbar-width:none}
+.plekrij::-webkit-scrollbar{display:none}
+.plekrij:empty{display:none}
+.plek{flex:0 0 auto;width:54px;height:56px;border:3px solid transparent;border-radius:14px;
+  background:var(--wit);box-shadow:0 2px 0 var(--tint-d);cursor:pointer;padding:2px;
+  display:flex;align-items:center;justify-content:center}
+.plek.aan{border-color:var(--accent)}
+.plek svg{width:100%;height:100%}
+.plek.koop{flex-direction:column;gap:1px;font-size:10px;font-weight:700;color:var(--accent);line-height:1.1}
+.plek.koop b{font-size:19px;line-height:1}
+.plek.koop.tekort{color:var(--grijs);opacity:.75}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:9px 10px 5px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;border:none;background:var(--zacht);color:var(--tekst);border-radius:13px;
@@ -331,6 +342,7 @@ input[type=range]{width:100%}
       </div>
     </div>
     <div class="studiobalk">
+      <div class="plekrij" id="plekRij"></div>
       <div class="tabs" id="studioTabs"></div>
       <div id="studioItems"></div>
     </div>
@@ -397,6 +409,11 @@ var KLEURTHEMA = {
             zacht:'#f3f6fb', lijn:'#e5eaf2'}}
 };
 var KLEURLIJST = ['roze','blauw','groen','paars','oranje','turkoois'];
+/* wat een extra plekje kost: steeds een stapje duurder */
+var PLEKPRIJS = [0, 300, 600, 1000, 1500, 2200];
+var MAXPLEK = 6;
+function plekPrijs(aantal){ return PLEKPRIJS[aantal] || 3000; }
+
 function wereldNu(){ return WERELDEN[S.wereld] || WERELDEN.studio; }
 function themaZetten(forceer){
   var bron = forceer ? KLEURTHEMA[forceer]
@@ -427,10 +444,11 @@ var STANDAARD = {
     achtergrond:'bg-roze'
   },
   flitstijd:1600,
-  mlook:{lijf:'ml-0', ogen:'mo-1', mond:'mm-0', horens:null, vleugels:null, staart:null,
-         poten:'mp-0', patroon:null, kleur:'kl-8', kleur2:'kl-6', achtergrond:'bg-lila'},
-  rlook:{neus:'rn-punt', romp:'rr-recht', vinnen:'rv-klein', boosters:null, raam:'rw-rond', sticker:null,
-         kleur:'kl-12', kleur2:'kl-2', achtergrond:'bg-nacht'},
+  mlooks:[{lijf:'ml-0', ogen:'mo-1', mond:'mm-0', horens:null, vleugels:null, staart:null,
+           poten:'mp-0', patroon:null, spul:null, kleur:'kl-8', kleur2:'kl-6', achtergrond:'bg-lila'}],
+  rlooks:[{neus:'rn-punt', romp:'rr-recht', vinnen:'rv-klein', boosters:null, raam:'rw-rond',
+           sticker:null, extra:null, kleur:'kl-12', kleur2:'kl-2', achtergrond:'bg-nacht'}],
+  mNu:0, rNu:0,
   mix:[],
   gezien:{},
   niveau:2,
@@ -486,6 +504,17 @@ function migreerWinkel(){
   if(!VIND(S.look.klerenKleur)) S.look.klerenKleur = 'kl-0';
   if(!VIND(S.look.schoenKleur)) S.look.schoenKleur = 'kl-0';
   S.versie = 2;
+  bewaren();
+}
+function migreerPlekken(){
+  if(S.mlook && !S._plekkenGedaan){ S.mlooks = [S.mlook]; }
+  if(S.rlook && !S._plekkenGedaan){ S.rlooks = [S.rlook]; }
+  if(!S.mlooks || !S.mlooks.length) S.mlooks = [JSON.parse(JSON.stringify(STANDAARD.mlooks[0]))];
+  if(!S.rlooks || !S.rlooks.length) S.rlooks = [JSON.parse(JSON.stringify(STANDAARD.rlooks[0]))];
+  S.mNu = Math.min(S.mNu || 0, S.mlooks.length - 1);
+  S.rNu = Math.min(S.rNu || 0, S.rlooks.length - 1);
+  delete S.mlook; delete S.rlook;
+  S._plekkenGedaan = true;
   bewaren();
 }
 
@@ -1305,6 +1334,15 @@ var MLIJF = {
   'ml-3': function(){ return {d:'M220,186 C278,186 298,240 298,312 C298,404 288,478 220,478 '+
                                  'C152,478 142,404 142,312 C142,240 162,186 220,186 Z',
                               oogY:286, mondY:376, br:150, top:186}; },
+  'ml-5': function(){ return {d:'M220,190 C248,244 322,296 322,372 C322,436 276,484 220,484 '+
+                                 'C164,484 118,436 118,372 C118,296 192,244 220,190 Z',
+                              oogY:322, mondY:398, br:190, top:206}; },
+  'ml-6': function(){ var s = '', i;
+      for(i=0;i<4;i++) s += '<circle cx="220" cy="'+(246+i*66)+'" r="'+(66-i*2)+'"/>';
+      return {d:'M220,186 C286,186 320,234 320,292 C320,330 312,352 312,382 '+
+                 'C312,432 278,480 220,480 C162,480 128,432 128,382 C128,352 120,330 120,292 '+
+                 'C120,234 154,186 220,186 Z',
+              oogY:270, mondY:336, br:192, top:186, ringen:true}; },
   'ml-4': function(){ var s = 'M', n = 26, cx = 220, cy = 350, rx = 112, ry = 128;
       for(var i=0;i<n;i++){
         var a = Math.PI*2*i/n, r = (i%2 ? 1 : 0.9);
@@ -1331,6 +1369,13 @@ function mpatroon(id, c2, lijf){
   else if(id==='mq-buik') s = '<ellipse cx="220" cy="396" rx="74" ry="86" fill="'+c2+'"/>';
   else if(id==='mq-ster'){ var q=[[164,276],[272,308],[200,374],[288,420],[148,422],[232,466]];
       for(i=0;i<q.length;i++) s += '<path d="M'+q[i][0]+','+(q[i][1]-14)+' l4.2,9 10,1 -7.4,7 2.2,9.8 -9,-5.2 -9,5.2 2.2,-9.8 -7.4,-7 10,-1 Z" fill="'+c2+'"/>'; }
+  else if(id==='mq-hemel'){ for(i=0;i<16;i++){
+      var hx = 100 + ((i*97)%230), hy = 210 + ((i*151)%290);
+      s += '<path d="M'+hx+','+(hy-11)+' l3.4,7.2 8,.8 -6,5.6 1.8,7.8 -7.2,-4.2 -7.2,4.2 1.8,-7.8 -6,-5.6 8,-.8 Z" fill="'+c2+'"/>'; }
+      for(i=0;i<9;i++) s += '<circle cx="'+(112+((i*131)%216))+'" cy="'+(230+((i*173)%250))+'" r="4" fill="'+c2+'" opacity=".8"/>'; }
+  else if(id==='mq-ruit'){ for(i=0;i<8;i++) for(j=0;j<6;j++){
+      var rx2 = 100 + j*40 + (i%2)*20, ry2 = 220 + i*38;
+      s += '<path d="M'+rx2+','+(ry2-15)+' l16,15 -16,15 -16,-15 Z" fill="'+c2+'"/>'; } }
   else if(id==='mq-zigzag'){ for(i=0;i<5;i++){
       var zy = 250 + i*58, z = 'M90,'+zy;
       for(j=0;j<8;j++) z += ' l22,-16 l22,16';
@@ -1362,6 +1407,18 @@ function moog(id, y){
                          '<path d="M244,'+y+' C252,'+(y-60)+' 282,'+(y-70)+' 282,'+(y-92)+'" stroke="#8fa0b5" stroke-width="9" fill="none" stroke-linecap="round"/>'+
                          '<ellipse cx="158" cy="'+(y-100)+'" rx="26" ry="27" fill="#fffdfd"/><circle cx="158" cy="'+(y-98)+'" r="12" fill="#221a2a"/><circle cx="151" cy="'+(y-106)+'" r="5" fill="#fff"/>'+
                          '<ellipse cx="282" cy="'+(y-100)+'" rx="26" ry="27" fill="#fffdfd"/><circle cx="282" cy="'+(y-98)+'" r="12" fill="#221a2a"/><circle cx="275" cy="'+(y-106)+'" r="5" fill="#fff"/>';
+  if(id==='mo-7') return '<ellipse cx="186" cy="'+y+'" rx="30" ry="31" fill="#fffdfd"/>'+
+      '<circle cx="186" cy="'+(y+6)+'" r="13" fill="#221a2a"/>'+
+      '<path d="M156,'+(y-6)+' a30,31 0 0 1 60,0 Z" fill="'+HUID_D+'" opacity="0"/>'+
+      '<path d="M156,'+y+' q30,-26 60,0 l0,-22 l-60,0 Z" fill="#cfe0ef" opacity="0"/>'+
+      '<path d="M156,'+(y-2)+' q30,-22 60,0" stroke="#3a2a3e" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+      '<ellipse cx="254" cy="'+y+'" rx="30" ry="31" fill="#fffdfd"/>'+
+      '<circle cx="254" cy="'+(y+6)+'" r="13" fill="#221a2a"/>'+
+      '<path d="M224,'+(y-2)+' q30,-22 60,0" stroke="#3a2a3e" stroke-width="6" fill="none" stroke-linecap="round"/>';
+  if(id==='mo-8') return '<path d="M186,'+(y+22)+' q-30,-22 -30,-40 q0,-18 30,-8 q30,-10 30,8 q0,18 -30,40 Z" fill="#ff6f9f"/>'+
+      '<circle cx="176" cy="'+(y-10)+'" r="7" fill="#fff" opacity=".8"/>'+
+      '<path d="M254,'+(y+22)+' q-30,-22 -30,-40 q0,-18 30,-8 q30,-10 30,8 q0,18 -30,40 Z" fill="#ff6f9f"/>'+
+      '<circle cx="244" cy="'+(y-10)+'" r="7" fill="#fff" opacity=".8"/>';
   if(id==='mo-6') return oog(186, 32) + oog(254, 32) +
                          '<path d="M156,'+(y-34)+' L216,'+(y-6)+' L216,'+(y-40)+' Z" fill="#2b2435"/>'+
                          '<path d="M284,'+(y-34)+' L224,'+(y-6)+' L224,'+(y-40)+' Z" fill="#2b2435"/>';
@@ -1387,6 +1444,11 @@ function mmond(id, y, c2){
       for(i=0;i<6;i++) z += ' l15,20 l15,-20';
       return '<path d="M176,'+(y-6)+' q44,-14 88,0 q-6,48 -44,48 q-38,0 -44,-48 Z" fill="#6d2338"/>'+
              '<path d="'+z+'" stroke="#fffaf8" stroke-width="9" fill="none" stroke-linejoin="round"/>'; }
+  if(id==='mm-7') return '<path d="M186,'+(y-10)+' q34,-12 68,0 q-34,24 -68,0 Z" fill="#f0b03c"/>'+
+      '<path d="M186,'+(y-8)+' q34,22 68,0 q-34,32 -68,0 Z" fill="#d8933a"/>';
+  if(id==='mm-8') return '<ellipse cx="220" cy="'+(y+4)+'" rx="22" ry="17" fill="#d9556f"/>'+
+      '<ellipse cx="220" cy="'+(y+1)+'" rx="13" ry="9" fill="#8f3048"/>'+
+      '<path d="M196,'+(y-16)+' q24,-8 48,0" stroke="#d9556f" stroke-width="5" fill="none" stroke-linecap="round"/>';
   if(id==='mm-6') return '<path d="M196,'+(y+6)+' h48" stroke="#3a2a3e" stroke-width="7" fill="none" stroke-linecap="round"/>';
   return '<path d="M178,'+y+' q42,34 84,0" stroke="#3a2a3e" stroke-width="7" fill="none" stroke-linecap="round"/>';
 }
@@ -1412,6 +1474,15 @@ function mhoren(id, c1, c2, top){
                              '<circle cx="166" cy="'+(t-72)+'" r="15" fill="'+c2+'"/><circle cx="161" cy="'+(t-78)+'" r="5" fill="#fff" opacity=".6"/>'+
                              '<path d="M244,'+(t+12)+' C252,'+(t-30)+' 270,'+(t-40)+' 272,'+(t-62)+'" stroke="'+c2+'" stroke-width="8" fill="none" stroke-linecap="round"/>'+
                              '<circle cx="274" cy="'+(t-72)+'" r="15" fill="'+c2+'"/><circle cx="269" cy="'+(t-78)+'" r="5" fill="#fff" opacity=".6"/>';
+  if(id==='mh-gewei') return '<path d="M186,'+(t+14)+' L170,'+(t-56)+' M170,'+(t-30)+' L142,'+(t-50)+
+      ' M172,'+(t-44)+' L148,'+(t-74)+'" stroke="'+c2+'" stroke-width="9" fill="none" stroke-linecap="round"/>'+
+      '<path d="M254,'+(t+14)+' L270,'+(t-56)+' M270,'+(t-30)+' L298,'+(t-50)+
+      ' M268,'+(t-44)+' L292,'+(t-74)+'" stroke="'+c2+'" stroke-width="9" fill="none" stroke-linecap="round"/>';
+  if(id==='mh-kuif'){ var ks = '', ki;
+      for(ki=0;ki<4;ki++){ var kx2 = 190 + ki*20;
+        ks += '<path d="M'+kx2+','+(t+18)+' q'+(6-ki*3)+',-'+(42+ki*6)+' '+(22-ki*4)+',-'+(30+ki*4)+
+              ' q-10,16 -'+(10-ki*2)+',30 Z" fill="'+c2+'"/>'; }
+      return ks; }
   if(id==='mh-kam'){ var s = '', i;
       for(i=0;i<5;i++){ var x = 166 + i*27, h = 30 + (i===2?18:(i===1||i===3?10:0));
         s += '<path d="M'+x+','+(t+16)+' L'+(x+13)+','+(t+16-h)+' L'+(x+26)+','+(t+16)+' Z" fill="'+c2+'"/>'; }
@@ -1436,6 +1507,12 @@ function mvleugel(id, c1, c2){
         s += '<ellipse cx="'+(112-i*4)+'" cy="'+(290+i*22)+'" rx="46" ry="15" fill="'+c2+'" transform="rotate('+a+' '+(112-i*4)+' '+(290+i*22)+')"/>';
         s += '<ellipse cx="'+(328+i*4)+'" cy="'+(290+i*22)+'" rx="46" ry="15" fill="'+c2+'" transform="rotate('+(-a)+' '+(328+i*4)+' '+(290+i*22)+')"/>'; }
       return s; }
+  if(id==='mv-draak') return '<path d="M126,296 C64,236 26,282 34,344 C66,322 84,344 94,370 '+
+      'C110,340 128,334 150,338 Z" fill="'+c2+'"/>'+
+      '<path d="M126,296 L56,318 M126,306 L62,346 M126,316 L80,368" stroke="'+schaduwVan(c2)+'" stroke-width="5" fill="none" opacity=".8"/>'+
+      '<path d="M314,296 C376,236 414,282 406,344 C374,322 356,344 346,370 '+
+      'C330,340 312,334 290,338 Z" fill="'+c2+'"/>'+
+      '<path d="M314,296 L384,318 M314,306 L378,346 M314,316 L360,368" stroke="'+schaduwVan(c2)+'" stroke-width="5" fill="none" opacity=".8"/>';
   if(id==='mv-insect') return '<ellipse cx="116" cy="282" rx="40" ry="20" fill="#cfe6f7" opacity=".8" transform="rotate(-28 116 282)"/>'+
     '<ellipse cx="112" cy="320" rx="34" ry="17" fill="#cfe6f7" opacity=".7" transform="rotate(-8 112 320)"/>'+
     '<ellipse cx="324" cy="282" rx="40" ry="20" fill="#cfe6f7" opacity=".8" transform="rotate(28 324 282)"/>'+
@@ -1451,6 +1528,8 @@ function mstaart(id, c1, c2){
   if(id==='ms-krul')  return '<path d="M314,438 C372,446 402,418 396,382 C392,356 360,352 356,376 C354,392 372,396 378,384" stroke="'+c1+'" stroke-width="18" fill="none" stroke-linecap="round"/>';
   if(id==='ms-bol')   return '<path d="M314,434 C366,440 394,414 398,378" stroke="'+c1+'" stroke-width="17" fill="none" stroke-linecap="round"/>'+
                              '<circle cx="400" cy="362" r="24" fill="'+c2+'"/><circle cx="392" cy="354" r="8" fill="#fff" opacity=".45"/>';
+  if(id==='ms-vis') return '<path d="M312,432 C356,428 380,404 388,374" stroke="'+c1+'" stroke-width="18" fill="none" stroke-linecap="round"/>'+
+      '<path d="M390,370 L430,336 L424,392 L436,418 L386,404 Z" fill="'+c2+'"/>';
   if(id==='ms-stekel'){ var s = '<path d="M314,436 C372,430 404,398 410,352" stroke="'+c1+'" stroke-width="19" fill="none" stroke-linecap="round"/>', i;
       for(i=0;i<4;i++){ var x = 340 + i*22, y = 428 - i*22;
         s += '<path d="M'+x+','+y+' l6,-20 l12,12 Z" fill="'+c2+'"/>'; }
@@ -1473,10 +1552,36 @@ function mpoot(id, c1, c2){
         s += '<path d="M'+x+',462 q-10,30 -4,52" stroke="'+c1+'" stroke-width="13" fill="none" stroke-linecap="round"/>';
         s += '<path d="M'+(x+140)+',462 q10,30 4,52" stroke="'+c1+'" stroke-width="13" fill="none" stroke-linecap="round"/>'; }
       return s; }
+  if(id==='mp-vin') return '<path d="M166,462 q-30,22 -36,46 q34,8 62,-14 Z" fill="'+c2+'"/>'+
+      '<path d="M274,462 q30,22 36,46 q-34,8 -62,-14 Z" fill="'+c2+'"/>'+
+      '<path d="M176,452 h18 v26 h-18 Z" fill="'+c1+'"/><path d="M246,452 h18 v26 h-18 Z" fill="'+c1+'"/>';
   if(id==='mp-rol') return '<circle cx="178" cy="498" r="26" fill="'+c1+'"/><circle cx="178" cy="498" r="11" fill="'+c2+'"/>'+
                            '<circle cx="262" cy="498" r="26" fill="'+c1+'"/><circle cx="262" cy="498" r="11" fill="'+c2+'"/>';
   return paar('<path d="M-18,0 v24 q0,14 18,14 q18,0 18,-14 V0 Z" fill="'+c1+'"/>'+
               '<ellipse cx="0" cy="40" rx="24" ry="13" fill="'+c2+'"/>');
+}
+
+/* ---------- accessoires ---------- */
+function mspul(id, c1, c2, lijf){
+  var t = lijf.top, y = lijf.oogY;
+  if(id==='sp-bril') return '<circle cx="186" cy="'+y+'" r="36" fill="none" stroke="#3a3340" stroke-width="7"/>'+
+    '<circle cx="254" cy="'+y+'" r="36" fill="none" stroke="#3a3340" stroke-width="7"/>'+
+    '<path d="M222,'+y+' h-4 M218,'+y+' h4" stroke="#3a3340" stroke-width="7"/>'+
+    '<path d="M150,'+(y-6)+' l-26,-10 M290,'+(y-6)+' l26,-10" stroke="#3a3340" stroke-width="6" stroke-linecap="round"/>';
+  if(id==='sp-zonnebril') return '<path d="M146,'+(y-22)+' h148 v10 q0,34 -40,34 q-32,0 -34,-26 q-8,-6 -16,0 q-2,26 -34,26 q-40,0 -40,-34 Z" fill="#2c2634"/>'+
+    '<path d="M158,'+(y-12)+' q14,-4 28,0" stroke="#fff" stroke-width="5" fill="none" opacity=".4" stroke-linecap="round"/>';
+  if(id==='sp-hoed') return '<ellipse cx="220" cy="'+(t+6)+'" rx="76" ry="16" fill="#3a3340"/>'+
+    '<path d="M180,'+(t+4)+' q0,-54 40,-54 q40,0 40,54 Z" fill="#3a3340"/>'+
+    '<rect x="180" y="'+(t-18)+'" width="80" height="13" fill="'+c2+'"/>';
+  if(id==='sp-kroon') return '<path d="M166,'+(t+8)+' l10,-44 l16,24 l16,-38 l16,38 l16,-24 l10,44 Z" fill="#f0c04a"/>'+
+    '<circle cx="192" cy="'+(t-16)+'" r="5" fill="#fff6c9"/><circle cx="220" cy="'+(t-28)+'" r="6" fill="#fff6c9"/>'+
+    '<circle cx="248" cy="'+(t-16)+'" r="5" fill="#fff6c9"/>';
+  if(id==='sp-strik') return '<g transform="translate(220,'+(lijf.mondY+66)+')">'+
+    '<path d="M0,0 L-34,-20 L-34,20 Z" fill="#e8436c"/><path d="M0,0 L34,-20 L34,20 Z" fill="#e8436c"/>'+
+    '<circle cx="0" cy="0" r="11" fill="#c22f54"/></g>';
+  if(id==='sp-sjaal') return '<path d="M150,'+(lijf.mondY+52)+' q70,26 140,0 q4,22 0,30 q-70,26 -140,0 q-4,-8 0,-30 Z" fill="#e8436c"/>'+
+    '<path d="M276,'+(lijf.mondY+78)+' q16,34 8,64 l-30,-8 q10,-30 2,-52 Z" fill="#c22f54"/>';
+  return '';
 }
 
 /* ---------- het hele monster ---------- */
@@ -1498,6 +1603,7 @@ function tekenMonster(look, opt){
   s += '<path d="'+lijf.d+'" fill="none" stroke="'+donker+'" stroke-width="4" opacity=".35"/>';
   s += moog(look.ogen, lijf.oogY);
   s += mmond(look.mond, lijf.mondY, c2);
+  s += mspul(look.spul, c1, c2, lijf);
   return s;
 }
 /* ============================================================
@@ -1517,6 +1623,13 @@ function rneus(id, c1, c2){
   if(id==='rn-dubbel')  return '<path d="M168,206 C168,124 190,86 220,86 C250,86 272,124 272,206 Z" fill="'+c2+'"/>'+
                                '<rect x="170" y="150" width="100" height="12" rx="6" fill="#fff" opacity=".5"/>'+
                                '<circle cx="220" cy="74" r="9" fill="'+schaduwVan(c2)+'"/>';
+  if(id==='rn-bol')  return '<circle cx="220" cy="156" r="54" fill="'+c2+'"/>'+
+    '<path d="M166,160 q54,46 108,0 l0,46 l-108,0 Z" fill="'+c2+'"/>'+
+    '<path d="M220,102 v-34" stroke="#8a94a8" stroke-width="6" stroke-linecap="round"/>'+
+    '<circle cx="220" cy="62" r="10" fill="#ff6f9f"/>';
+  if(id==='rn-pijl') return '<path d="M220,48 L272,206 L168,206 Z" fill="'+c2+'"/>'+
+    '<path d="M220,48 L246,206 L220,206 Z" fill="#fff" opacity=".18"/>'+
+    '<path d="M196,206 l24,-70 l24,70 Z" fill="'+schaduwVan(c2)+'" opacity=".6"/>';
   /* punt */
   return '<path d="M220,70 L282,206 L158,206 Z" fill="'+c2+'"/>'+
          '<path d="M220,70 L250,206 L220,206 Z" fill="#fff" opacity=".16"/>';
@@ -1528,6 +1641,8 @@ var RROMP = {
   'rr-dik':    {d:'M152,200 q68,-8 136,0 q10,120 0,232 q-68,10 -136,0 q-10,-112 0,-232 Z', l:152, r:288, raamY:270},
   'rr-getrapt':{d:'M172,200 h96 v104 h20 v128 h-156 V304 h20 Z', l:152, r:288, raamY:252},
   'rr-ton':    {d:'M166,200 q54,-6 108,0 q24,116 0,232 q-54,8 -108,0 q-24,-116 0,-232 Z', l:154, r:286, raamY:272},
+  'rr-ribbel': {d:'M162,200 h116 v232 h-116 Z', l:162, r:278, raamY:262, ribbels:true},
+  'rr-module': {d:'M156,200 q64,-8 128,0 l8,70 v162 h-144 V270 Z', l:156, r:284, raamY:276},
   'rr-shuttle':{d:'M176,200 q44,-6 88,0 l16,74 v158 h-120 V274 Z', l:160, r:280, raamY:258}
 };
 function rromp(id){ return RROMP[id] || RROMP['rr-recht']; }
@@ -1543,6 +1658,10 @@ function rvin(id, c2, romp){
                              '<path d="M'+R+',344 L'+(R+58)+',468 L'+(R+20)+',468 L'+R+',416 Z" fill="'+c2+'"/>';
   if(id==='rv-gebogen')return '<path d="M'+L+',340 C'+(L-50)+',392 '+(L-62)+',440 '+(L-56)+',468 L'+L+',468 Z" fill="'+c2+'"/>'+
                              '<path d="M'+R+',340 C'+(R+50)+',392 '+(R+62)+',440 '+(R+56)+',468 L'+R+',468 Z" fill="'+c2+'"/>';
+  if(id==='rv-zwaluw') return '<path d="M'+L+',332 L'+(L-70)+',470 L'+(L-30)+',452 L'+(L-14)+',470 L'+L+',430 Z" fill="'+c2+'"/>'+
+                             '<path d="M'+R+',332 L'+(R+70)+',470 L'+(R+30)+',452 L'+(R+14)+',470 L'+R+',430 Z" fill="'+c2+'"/>';
+  if(id==='rv-rond')  return '<path d="M'+L+',348 C'+(L-62)+',380 '+(L-62)+',440 '+(L-46)+',468 L'+L+',468 Z" fill="'+c2+'"/>'+
+                             '<path d="M'+R+',348 C'+(R+62)+',380 '+(R+62)+',440 '+(R+46)+',468 L'+R+',468 Z" fill="'+c2+'"/>';
   if(id==='rv-vier')  return '<path d="M'+L+',350 L'+(L-54)+',464 L'+L+',464 Z" fill="'+c2+'"/>'+
                              '<path d="M'+R+',350 L'+(R+54)+',464 L'+R+',464 Z" fill="'+c2+'"/>'+
                              '<path d="M196,404 L176,470 h88 l-20,-66 Z" fill="'+schaduwVan(c2)+'"/>';
@@ -1561,6 +1680,11 @@ function rbooster(id, c1, c2, romp){
   if(id==='rb-klein') return buis(L-20, 34, 320) + buis(R+20, 34, 320);
   if(id==='rb-groot') return buis(L-26, 48, 268) + buis(R+26, 48, 268);
   if(id==='rb-vier')  return buis(L-18, 28, 330) + buis(L-46, 24, 356) + buis(R+18, 28, 330) + buis(R+46, 24, 356);
+  if(id==='rb-zes')     return buis(L-16, 26, 336) + buis(L-42, 22, 358) + buis(L-64, 18, 378) +
+                               buis(R+16, 26, 336) + buis(R+42, 22, 358) + buis(R+64, 18, 378);
+  if(id==='rb-vleugel') return buis(L-24, 42, 292) + buis(R+24, 42, 292) +
+    '<path d="M'+(L-45)+',360 L'+(L-96)+',452 L'+(L-45)+',452 Z" fill="'+c2+'"/>'+
+    '<path d="M'+(R+45)+',360 L'+(R+96)+',452 L'+(R+45)+',452 Z" fill="'+c2+'"/>';
   if(id==='rb-zij')   return buis(L-30, 54, 212) + buis(R+30, 54, 212);
   return '';
 }
@@ -1578,6 +1702,10 @@ function rraam(id, romp){
   if(id==='rw-cockpit')return '<rect x="176" y="'+(y-26)+'" width="88" height="52" rx="26" fill="#c9d4e6"/>'+
                               '<rect x="182" y="'+(y-20)+'" width="76" height="40" rx="20" fill="#8fd4f5"/>'+
                               '<path d="M192,'+(y-6)+' q14,-14 30,-12" stroke="#fff" stroke-width="7" fill="none" opacity=".65" stroke-linecap="round"/>';
+  if(id==='rw-dubbel') return ruit(220, y-22, 23) + ruit(220, y+30, 23);
+  if(id==='rw-ster')   return '<circle cx="220" cy="'+y+'" r="34" fill="#c9d4e6"/>'+
+    '<circle cx="220" cy="'+y+'" r="27" fill="#8fd4f5"/>'+
+    '<path d="M220,'+(y-20)+' l6,13 14,1.4 -10.6,9.6 3,14.4 -12.4,-7.6 -12.4,7.6 3,-14.4 -10.6,-9.6 14,-1.4 Z" fill="#fff6c9"/>';
   if(id==='rw-geen')  return '';
   return ruit(220, y, 26);
 }
@@ -1596,10 +1724,40 @@ function rsticker(id, c2, romp){
   else if(id==='rs-nummer') s = '<text x="220" y="330" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" '+
       'font-size="104" font-weight="700" fill="'+c2+'">1</text>';
   else if(id==='rs-bliksem') s = '<path d="M236,222 L176,320 h40 l-22,98 l74,-116 h-42 Z" fill="'+c2+'"/>';
+  else if(id==='rs-ruit'){ for(i=0;i<12;i++){ var dx = 150 + (i%3)*58, dy = 236 + Math.floor(i/3)*52;
+      s += '<path d="M'+dx+','+(dy-20)+' l22,20 -22,20 -22,-20 Z" fill="'+c2+'"/>'; } }
+  else if(id==='rs-cirkel'){ for(i=0;i<4;i++)
+      s += '<circle cx="220" cy="'+(248+i*54)+'" r="'+(26-i*2)+'" fill="none" stroke="'+c2+'" stroke-width="9"/>'; }
   else if(id==='rs-stip'){ for(i=0;i<12;i++) s += '<circle cx="'+(150+(i%3)*58)+'" cy="'+(240+Math.floor(i/3)*50)+'" r="13" fill="'+c2+'"/>'; }
   if(!s) return '';
   var cid = 'rs'+(++RCLIP);
   return '<clipPath id="'+cid+'"><path d="'+romp.d+'"/></clipPath><g clip-path="url(#'+cid+')">'+s+'</g>';
+}
+
+/* ---------- extra's ---------- */
+function rextra(id, c1, c2, romp){
+  var L = romp.l, R = romp.r;
+  if(id==='rx-panelen'){ var s = '', i;
+    s += '<path d="M'+(L-6)+',290 h-22 M'+(R+6)+',290 h22" stroke="#8a94a8" stroke-width="7"/>';
+    for(i=0;i<2;i++){ var px = (i ? R+28 : L-94);
+      s += '<rect x="'+px+'" y="250" width="66" height="80" rx="4" fill="#3f5a8a"/>';
+      s += '<path d="M'+(px+22)+',250 v80 M'+(px+44)+',250 v80 M'+px+',276 h66 M'+px+',304 h66" stroke="#7f9bc6" stroke-width="3"/>'; }
+    return s; }
+  if(id==='rx-antenne') return '<path d="M'+(R-14)+',236 L'+(R+46)+',172" stroke="#8a94a8" stroke-width="6" stroke-linecap="round"/>'+
+    '<circle cx="'+(R+50)+'" cy="166" r="11" fill="#ff6f9f"/>'+
+    '<path d="M'+(R+50)+',150 v-16" stroke="#8a94a8" stroke-width="4" stroke-linecap="round"/>';
+  if(id==='rx-schotel') return '<path d="M'+(R-6)+',300 h26" stroke="#8a94a8" stroke-width="7"/>'+
+    '<path d="M'+(R+18)+',262 a34,40 0 1 1 0,76 q-18,-38 0,-76 Z" fill="#dfe6f2"/>'+
+    '<path d="M'+(R+18)+',300 l20,0" stroke="#8a94a8" stroke-width="5"/><circle cx="'+(R+40)+'" cy="300" r="7" fill="#8a94a8"/>';
+  if(id==='rx-vlag') return '<path d="M'+(L+16)+',236 v-54" stroke="#8a94a8" stroke-width="5" stroke-linecap="round"/>'+
+    '<path d="M'+(L+18)+',184 q30,-6 52,8 q-26,14 -52,8 Z" fill="'+c2+'"/>';
+  if(id==='rx-ladder'){ var la = '<path d="M'+(L+14)+',250 v170 M'+(L+42)+',250 v170" stroke="#8a94a8" stroke-width="5"/>', j;
+    for(j=0;j<7;j++) la += '<path d="M'+(L+14)+','+(262+j*26)+' h28" stroke="#8a94a8" stroke-width="4"/>';
+    return la; }
+  if(id==='rx-arm') return '<path d="M'+(R-4)+',330 q44,6 54,-40" stroke="#8a94a8" stroke-width="11" fill="none" stroke-linecap="round"/>'+
+    '<circle cx="'+(R+8)+'" cy="334" r="10" fill="#6f7b92"/>'+
+    '<path d="M'+(R+44)+',292 l16,-14 M'+(R+44)+',292 l18,6" stroke="#6f7b92" stroke-width="8" stroke-linecap="round"/>';
+  return '';
 }
 
 /* ---------- de hele raket ---------- */
@@ -1624,6 +1782,10 @@ function tekenRaket(look, opt){
   s += rvin(look.vinnen, c2, romp);
   s += '<path d="'+romp.d+'" fill="'+c1+'"/>';
   s += rsticker(look.sticker, c2, romp);
+  if(romp.ribbels){ var rb = '', ri;
+    for(ri=0;ri<6;ri++) rb += '<path d="M'+romp.l+','+(232+ri*34)+' h'+(romp.r-romp.l)+'" stroke="'+schaduwVan(c1)+'" stroke-width="4" opacity=".45"/>';
+    s += rb; }
+  s += rextra(look.extra, c1, c2, romp);
   s += '<path d="'+romp.d+'" fill="none" stroke="'+schaduwVan(c1)+'" stroke-width="3.5" opacity=".4"/>';
   s += rneus(look.neus, c1, c2);
   s += rraam(look.raam, romp);
@@ -1817,45 +1979,60 @@ function reeks(cat, pre, lijst){
     voegToe({id:lijst[k][1], cat:cat, naam:lijst[k][0], vorm:lijst[k][1], prijs:lijst[k][2]});
 }
 reeks('mlijf','ml',[['Bol','ml-0',0],['Peer','ml-1',200],['Blok','ml-2',220],
-                    ['Slungel','ml-3',240],['Stekelig','ml-4',300]]);
+                    ['Slungel','ml-3',240],['Stekelig','ml-4',300],['Druppel','ml-5',260],
+                    ['Rups','ml-6',320]]);
 reeks('mogen','mo',[['Twee ogen','mo-1',0],['Eén groot oog','mo-0',160],['Grote ogen','mo-2',140],
                     ['Drie ogen','mo-3',220],['Vijf ogen','mo-4',280],['Op steeltjes','mo-5',300],
-                    ['Boze ogen','mo-6',180]]);
+                    ['Boze ogen','mo-6',180],['Slaperig','mo-7',160],['Hartjes','mo-8',240]]);
 reeks('mmond','mm',[['Glimlach','mm-0',0],['Grote lach','mm-1',160],['Slagtanden','mm-2',200],
                     ['Open mond','mm-3',120],['Tong uit','mm-4',180],['Scherpe tanden','mm-5',240],
-                    ['Streepje','mm-6',100]]);
+                    ['Streepje','mm-6',100],['Snavel','mm-7',200],['Kusmond','mm-8',180]]);
 reeks('mhorens','mh',[['Kleine horens','mh-klein',160],['Grote horens','mh-groot',260],
                       ['Eén hoorn','mh-een',220],['Puntige oren','mh-oorpunt',180],
                       ['Ronde oren','mh-oorrond',180],['Antennes','mh-antenne',240],
-                      ['Stekelkam','mh-kam',280]]);
+                      ['Stekelkam','mh-kam',280],['Gewei','mh-gewei',300],['Kuif','mh-kuif',240]]);
 reeks('mvleugels','mv',[['Vleermuisvleugels','mv-vleermuis',320],['Vlindervleugels','mv-vlinder',340],
-                        ['Veren','mv-veren',380],['Insectenvleugels','mv-insect',280]]);
+                        ['Veren','mv-veren',380],['Insectenvleugels','mv-insect',280],
+                        ['Drakenvleugels','mv-draak',400]]);
 reeks('mstaart','ms',[['Dikke staart','ms-dik',160],['Puntstaart','ms-punt',200],
                       ['Krulstaart','ms-krul',200],['Bolstaart','ms-bol',240],
-                      ['Stekelstaart','ms-stekel',280]]);
+                      ['Stekelstaart','ms-stekel',280],['Vissenstaart','ms-vis',260]]);
 reeks('mpoten','mp',[['Korte pootjes','mp-0',0],['Lange poten','mp-lang',140],
-                     ['Klauwen','mp-klauw',200],['Veel pootjes','mp-veel',240],['Wieltjes','mp-rol',260]]);
+                     ['Klauwen','mp-klauw',200],['Veel pootjes','mp-veel',240],['Wieltjes','mp-rol',260],
+                     ['Zwemvinnen','mp-vin',220]]);
 reeks('mpatroon','mq',[['Stippen','mq-stip',120],['Strepen','mq-streep',120],['Vlekken','mq-vlek',140],
                        ['Schubben','mq-schub',200],['Buikplaat','mq-buik',160],
-                       ['Sterretjes','mq-ster',180],['Zigzag','mq-zigzag',180]]);
+                       ['Sterretjes','mq-ster',180],['Zigzag','mq-zigzag',180],
+                       ['Sterrenhemel','mq-hemel',220],['Ruitjes','mq-ruit',160]]);
+reeks('mspul','sp',[['Bril','sp-bril',180],['Zonnebril','sp-zonnebril',220],['Hoedje','sp-hoed',240],
+                    ['Kroontje','sp-kroon',320],['Strik','sp-strik',160],['Sjaal','sp-sjaal',200]]);
 
 /* ============================================================
    RAKETBASIS — onderdelen
    ============================================================ */
 reeks('rneus','rn',[['Punt','rn-punt',0],['Rond','rn-rond',140],['Slank','rn-slank',180],
-                    ['Capsule','rn-capsule',220],['Dubbel','rn-dubbel',240]]);
+                    ['Capsule','rn-capsule',220],['Dubbel','rn-dubbel',240],
+                    ['Bolkop','rn-bol',280],['Pijlpunt','rn-pijl',200]]);
 reeks('rromp','rr',[['Recht','rr-recht',0],['Dik','rr-dik',180],['Getrapt','rr-getrapt',240],
-                    ['Ton','rr-ton',220],['Shuttle','rr-shuttle',300]]);
+                    ['Ton','rr-ton',220],['Shuttle','rr-shuttle',300],
+                    ['Ribbels','rr-ribbel',240],['Module','rr-module',320]]);
 reeks('rvinnen','rv',[['Kleine vinnen','rv-klein',0],['Grote vinnen','rv-groot',160],
                       ['Pijlvinnen','rv-pijl',200],['Gebogen vinnen','rv-gebogen',220],
-                      ['Vier vinnen','rv-vier',260]]);
+                      ['Vier vinnen','rv-vier',260],['Zwaluwstaart','rv-zwaluw',280],
+                      ['Ronde vinnen','rv-rond',220]]);
 reeks('rboosters','rb',[['Twee kleine','rb-klein',220],['Twee grote','rb-groot',300],
-                        ['Vier boosters','rb-vier',380],['Zijraketten','rb-zij',400]]);
+                        ['Vier boosters','rb-vier',380],['Zijraketten','rb-zij',400],
+                        ['Zes boosters','rb-zes',440],['Met vleugels','rb-vleugel',420]]);
 reeks('rraam','rw',[['Rond raam','rw-rond',0],['Groot bolraam','rw-groot',160],
-                    ['Drie raampjes','rw-drie',180],['Cockpit','rw-cockpit',240],['Geen raam','rw-geen',0]]);
+                    ['Drie raampjes','rw-drie',180],['Cockpit','rw-cockpit',240],['Geen raam','rw-geen',0],
+                    ['Dubbel raam','rw-dubbel',200],['Sterraam','rw-ster',260]]);
 reeks('rsticker','rs',[['Strepen','rs-streep',120],['Vlammen','rs-vlam',200],['Sterren','rs-ster',160],
                        ['Blokken','rs-blok',140],['Nummer 1','rs-nummer',180],
-                       ['Bliksem','rs-bliksem',200],['Stippen','rs-stip',120]]);
+                       ['Bliksem','rs-bliksem',200],['Stippen','rs-stip',120],
+                       ['Ruiten','rs-ruit',160],['Ringen','rs-cirkel',140]]);
+reeks('rextra','rx',[['Zonnepanelen','rx-panelen',360],['Antenne','rx-antenne',200],
+                     ['Schotel','rx-schotel',300],['Vlaggetje','rx-vlag',180],
+                     ['Ladder','rx-ladder',200],['Grijparm','rx-arm',340]]);
 
 var TABS_MONSTER = [
   {cat:'mlijf',     naam:'Lijf',          veld:'lijf'},
@@ -1868,6 +2045,7 @@ var TABS_MONSTER = [
   {cat:'mvleugels', naam:'Vleugels',      veld:'vleugels',uit:true},
   {cat:'mstaart',   naam:'Staart',        veld:'staart',  uit:true},
   {cat:'mpoten',    naam:'Poten',         veld:'poten'},
+  {cat:'mspul',     naam:'Spullen',       veld:'spul',    uit:true},
   {cat:'achtergrond',naam:'Achtergrond',  veld:'achtergrond'}
 ];
 var TABS_RAKET = [
@@ -1879,6 +2057,7 @@ var TABS_RAKET = [
   {cat:'rkleur',    naam:'Kleur',         veld:'kleur',   bron:'stofkleur'},
   {cat:'rkleur2',   naam:'Tweede kleur',  veld:'kleur2',  bron:'stofkleur'},
   {cat:'rsticker',  naam:'Stickers',      veld:'sticker', uit:true},
+  {cat:'rextra',    naam:'Extra\'s',      veld:'extra',   uit:true},
   {cat:'achtergrond',naam:'Achtergrond',  veld:'achtergrond'}
 ];
 function tabsNu(){
@@ -1886,10 +2065,18 @@ function tabsNu(){
   if(S.wereld==='raket')   return TABS_RAKET;
   return TABS_STUDIO;
 }
+function lookRij(){
+  if(S.wereld==='monster') return S.mlooks;
+  if(S.wereld==='raket')   return S.rlooks;
+  return null;
+}
+function plekNu(){ return (S.wereld==='monster') ? (S.mNu||0) : (S.rNu||0); }
+function plekZet(i){ if(S.wereld==='monster') S.mNu = i; else S.rNu = i; }
 function huidigeLook(){
-  if(S.wereld==='monster') return S.mlook;
-  if(S.wereld==='raket')   return S.rlook;
-  return S.look;
+  var r = lookRij();
+  if(!r) return S.look;
+  if(!r[plekNu()]) plekZet(0);
+  return r[plekNu()];
 }
 function tekenWereld(look, opt){
   if(S.wereld==='monster') return tekenMonster(look, opt);
@@ -2446,12 +2633,81 @@ function zoomTabel(){
   if(S.wereld==='raket')   return RZOOM;
   return ZOOM;
 }
+function teamRaster(n){
+  var kol = (n <= 1) ? 1 : (n <= 4 ? 2 : 3);
+  return {kol:kol, rij:Math.ceil(n/kol), bk:330, bh:600};
+}
+function tekenTeam(){
+  var r = lookRij(); if(!r) return '';
+  var g = teamRaster(r.length), s = '';
+  s += '<rect x="0" y="0" width="'+(g.kol*g.bk)+'" height="'+(g.rij*g.bh)+'" fill="#ffffff" opacity=".3"/>';
+  for(var i=0;i<r.length;i++){
+    var kx = (i % g.kol) * g.bk, ky = Math.floor(i / g.kol) * g.bh;
+    s += '<g transform="translate('+(kx - 55)+','+(ky - 40)+')">';
+    s += (S.wereld==='monster') ? tekenMonster(r[i], {achtergrond:false})
+                                : tekenRaket(r[i], {achtergrond:false});
+    s += '</g>';
+    s += '<text x="'+(kx + g.bk/2)+'" y="'+(ky + g.bh - 14)+'" text-anchor="middle" font-size="34" '+
+         'font-weight="700" fill="'+(i===plekNu() ? '#e05a8a' : '#9b8491')+
+         '" font-family="Fredoka,sans-serif" opacity=".75">'+(i+1)+'</text>';
+    s += '<rect x="'+kx+'" y="'+ky+'" width="'+g.bk+'" height="'+g.bh+'" fill="transparent" '+
+         'style="cursor:pointer" onclick="plekKies('+i+')"/>';
+  }
+  return s;
+}
 function nuTekenen(){
+  var sv = el('poppodium');
+  if(ZOOMSTAND === 'team' && lookRij()){
+    var g = teamRaster(lookRij().length);
+    sv.innerHTML = tekenTeam();
+    sv.setAttribute('viewBox', '0 0 ' + (g.kol*g.bk) + ' ' + (g.rij*g.bh));
+    return;
+  }
   var look = PASSEN ? pasLook() : huidigeLook();
   var z = zoomTabel();
   if(!z[ZOOMSTAND]) ZOOMSTAND = 'heel';
-  el('poppodium').innerHTML = tekenWereld(look);
-  el('poppodium').setAttribute('viewBox', z[ZOOMSTAND]);
+  sv.innerHTML = tekenWereld(look);
+  sv.setAttribute('viewBox', z[ZOOMSTAND]);
+}
+function plekKies(i){ plekZet(i); ZOOMSTAND = 'heel'; stopPassen(true); bewaren(); tekenStudio(); piep(680,.06); }
+function plekKopen(){
+  var r = lookRij(); if(!r) return;
+  if(r.length >= MAXPLEK){ melding('Meer plekjes gaan er niet bij'); return; }
+  var prijs = plekPrijs(r.length);
+  if(S.sterren < prijs){ melding('Nog ' + (prijs - S.sterren) + ' sterren nodig'); return; }
+  bevestig('Nog een plekje?', 'Dit kost ' + prijs + ' sterren. Je krijgt er ' +
+    (S.wereld==='monster' ? 'een nieuw monster' : 'een nieuwe raket') + ' bij, naast wat je al hebt.',
+    'Ja, kopen', function(){
+      S.sterren -= prijs;
+      var basis = JSON.parse(JSON.stringify(STANDAARD[S.wereld==='monster'?'mlooks':'rlooks'][0]));
+      r.push(basis); plekZet(r.length - 1);
+      ZOOMSTAND = 'heel'; bewaren(); geluidSter(); confetti(20); tekenStudio();
+      melding('Een nieuw plekje! Maak er iets anders van.');
+    });
+}
+function tekenPlekrij(){
+  var r = lookRij(), pr = el('plekRij');
+  if(!r){ pr.innerHTML = ''; return; }
+  var s = '', i;
+  for(i=0;i<r.length;i++){
+    var mini = (S.wereld==='monster') ? tekenMonster(r[i], {achtergrond:false})
+                                      : tekenRaket(r[i], {achtergrond:false, grond:false});
+    var vb = (S.wereld==='monster') ? '96 150 248 400' : '110 50 220 440';
+    s += '<div class="plek'+(i===plekNu() && ZOOMSTAND!=='team' ? ' aan':'')+'" onclick="plekKies('+i+')">'+
+         '<svg viewBox="'+vb+'">'+mini+'</svg></div>';
+  }
+  if(r.length < MAXPLEK){
+    var prijs = plekPrijs(r.length), kan = S.sterren >= prijs;
+    s += '<div class="plek koop'+(kan?'':' tekort')+'" onclick="plekKopen()"><b>+</b><span>⭐'+prijs+'</span></div>';
+  }
+  if(r.length > 1)
+    s += '<div class="plek'+(ZOOMSTAND==='team'?' aan':'')+'" onclick="teamZet()" title="Allemaal naast elkaar" '+
+         'style="font-size:21px">👀</div>';
+  pr.innerHTML = s;
+}
+function teamZet(){
+  ZOOMSTAND = (ZOOMSTAND==='team') ? 'heel' : 'team';
+  stopPassen(true); tekenStudio();
 }
 function pasLook(){
   var l = JSON.parse(JSON.stringify(huidigeLook()));
@@ -2485,6 +2741,7 @@ function tekenStudio(){
   if(!tabsHeeft(TAB)) TAB = T[0].cat;
   nuTekenen();
   zoomRij();
+  tekenPlekrij();
   el('studioTitel').textContent = wereldNu().naam;
   var lk = el('lanceerKnop');
   if(S.wereld==='raket'){ if(!lk){
@@ -2546,16 +2803,17 @@ function itemRij(lijst, veld, magUit, extra){
 }
 var MPREVIEW = {mlijf:'86 164 268 360', mogen:'136 226 168 140', mmond:'152 326 136 126',
   mhorens:'96 96 248 180', mvleugels:'6 236 428 210', mstaart:'266 316 168 160',
-  mpoten:'114 426 212 128', mpatroon:'106 214 228 232'};
+  mpoten:'114 426 212 128', mpatroon:'106 214 228 232', mspul:'112 120 216 300'};
 var RPREVIEW = {rneus:'136 44 168 186', rromp:'126 182 188 274', rvinnen:'64 304 312 190',
-  rboosters:'56 186 328 296', rraam:'158 196 124 126', rsticker:'136 196 168 256'};
+  rboosters:'56 186 328 296', rraam:'158 196 124 126', rsticker:'136 196 168 256',
+  rextra:'40 140 360 320'};
 function previewVan(it){
   if(MPREVIEW[it.cat]){
-    var ml = JSON.parse(JSON.stringify(S.mlook)); ml[tabVan(it.cat).veld] = it.id;
+    var ml = JSON.parse(JSON.stringify(huidigeLook())); ml[tabVan(it.cat).veld] = it.id;
     return '<svg viewBox="'+MPREVIEW[it.cat]+'">'+tekenMonster(ml, {achtergrond:false})+'</svg>';
   }
   if(RPREVIEW[it.cat]){
-    var rl = JSON.parse(JSON.stringify(S.rlook)); rl[tabVan(it.cat).veld] = it.id;
+    var rl = JSON.parse(JSON.stringify(huidigeLook())); rl[tabVan(it.cat).veld] = it.id;
     return '<svg viewBox="'+RPREVIEW[it.cat]+'">'+tekenRaket(rl, {achtergrond:false, grond:false})+'</svg>';
   }
   if(it.cat==='achtergrond')
@@ -2647,25 +2905,78 @@ function atelierOpenen(){
   MENG = {a:null, b:null, deel:50};
   tekenAtelier();
 }
+/* een vast basispalet, zoals een verfdoos: hiermee kan ze altijd mengen */
+var BASISPOTJES = [
+  ['Wit','#fbf7fa'],['Geel','#f6ce5e'],['Oranje','#f08a3c'],['Rood','#e03a4e'],
+  ['Roze','#ff8ab8'],['Paars','#8a4fc2'],['Blauw','#3f7fd1'],['Turkoois','#2fb3bf'],
+  ['Groen','#3fa36a'],['Bruin','#8a5a36'],['Grijs','#9aa3b2'],['Zwart','#3b3340']
+];
 function mengPotten(){
-  var potten = [];
-  var cats = ['oogschaduw','lippen','nagellak','blush','eyeliner'];
+  var uit = [], uniek = {}, i;
+  for(i=0;i<BASISPOTJES.length;i++){
+    uit.push({id:'bas-'+i, naam:BASISPOTJES[i][0], kleur:BASISPOTJES[i][1]});
+    uniek[BASISPOTJES[i][1].toLowerCase()] = 1;
+  }
+  var cats = ['stofkleur','oogschaduw','lippen','nagellak','blush','eyeliner'];
   for(var c=0;c<cats.length;c++){
     var l = itemsVan(cats[c]);
-    for(var i=0;i<l.length;i++) if(heeft(l[i].id) && l[i].kleur) potten.push(l[i]);
+    for(i=0;i<l.length;i++){
+      var k = l[i].kleur;
+      if(!k || !heeft(l[i].id)) continue;
+      if(uniek[k.toLowerCase()]) continue;
+      uniek[k.toLowerCase()] = 1;
+      uit.push(l[i]);
+    }
   }
-  var uniek = {}, uit = [];
-  for(i=0;i<potten.length;i++){ if(uniek[potten[i].kleur]) continue; uniek[potten[i].kleur]=1; uit.push(potten[i]); }
   return uit;
+}
+
+/* ---- mengen zoals verf, niet zoals licht ----
+   Blauw en geel moeten groen geven, rood en blauw paars. Dat lukt niet met een
+   gewoon gemiddelde van de RGB-waarden; daarom draaien we over de kleurcirkel
+   langs de kortste weg. Is een van de twee bijna grijs, wit of zwart, dan
+   mengen we wel recht door: roze en wit geeft lichter roze. */
+function naarHsl(hex){
+  var r = parseInt(hex.substr(1,2),16)/255, g = parseInt(hex.substr(3,2),16)/255,
+      b = parseInt(hex.substr(5,2),16)/255;
+  var mx = Math.max(r,g,b), mn = Math.min(r,g,b), h = 0, s = 0, l = (mx+mn)/2, d = mx-mn;
+  if(d > 0.0001){
+    s = l > 0.5 ? d/(2-mx-mn) : d/(mx+mn);
+    if(mx===r) h = ((g-b)/d + (g<b ? 6 : 0));
+    else if(mx===g) h = (b-r)/d + 2;
+    else h = (r-g)/d + 4;
+    h *= 60;
+  }
+  return [h, s, l];
+}
+function naarHex(h, s, l){
+  h = ((h % 360) + 360) % 360;
+  var c = (1 - Math.abs(2*l - 1)) * s, x = c * (1 - Math.abs(((h/60) % 2) - 1)), m = l - c/2;
+  var r, g, b;
+  if(h < 60){ r=c; g=x; b=0; } else if(h < 120){ r=x; g=c; b=0; }
+  else if(h < 180){ r=0; g=c; b=x; } else if(h < 240){ r=0; g=x; b=c; }
+  else if(h < 300){ r=x; g=0; b=c; } else { r=c; g=0; b=x; }
+  function tw(v){ var n = Math.round((v+m)*255); n = Math.max(0, Math.min(255, n));
+    return ('0'+n.toString(16)).slice(-2); }
+  return '#' + tw(r) + tw(g) + tw(b);
 }
 function mengKleur(){
   if(!MENG.a || !MENG.b) return null;
   var p = MENG.deel/100;
-  function del(h,i){ return parseInt(h.substr(1+i*2,2),16); }
-  var r = Math.round(del(MENG.a,0)*(1-p) + del(MENG.b,0)*p);
-  var g = Math.round(del(MENG.a,1)*(1-p) + del(MENG.b,1)*p);
-  var b = Math.round(del(MENG.a,2)*(1-p) + del(MENG.b,2)*p);
-  return '#'+('0'+r.toString(16)).slice(-2)+('0'+g.toString(16)).slice(-2)+('0'+b.toString(16)).slice(-2);
+  var A = naarHsl(MENG.a), B = naarHsl(MENG.b);
+  if(A[1] < 0.14 || B[1] < 0.14 || A[2] < 0.12 || B[2] < 0.12 || A[2] > 0.93 || B[2] > 0.93){
+    var del = function(h,i){ return parseInt(h.substr(1+i*2,2),16); };
+    var r = Math.round(del(MENG.a,0)*(1-p) + del(MENG.b,0)*p);
+    var g = Math.round(del(MENG.a,1)*(1-p) + del(MENG.b,1)*p);
+    var b = Math.round(del(MENG.a,2)*(1-p) + del(MENG.b,2)*p);
+    return '#'+('0'+r.toString(16)).slice(-2)+('0'+g.toString(16)).slice(-2)+('0'+b.toString(16)).slice(-2);
+  }
+  var dh = B[0] - A[0];
+  if(dh > 180) dh -= 360; else if(dh < -180) dh += 360;
+  var h = A[0] + dh * p;
+  var s = A[1]*(1-p) + B[1]*p;
+  var l = A[2]*(1-p) + B[2]*p;
+  return naarHex(h, s, l);
 }
 var MENGPRIJS = 120;
 function tekenAtelier(){
@@ -2674,10 +2985,10 @@ function tekenAtelier(){
        'Kies twee potjes en maak er een nieuwe kleur van. Die kleur is daarna van jou, voor je ogen, lippen of nagels.</p>';
   s += '<div style="font-size:13px;color:#9b8491;margin-top:8px">Eerste potje</div><div class="potrij">';
   for(var i=0;i<potten.length;i++)
-    s += '<div class="pot'+(MENG.a===potten[i].kleur?' aan':'')+'" style="background:'+potten[i].kleur+'" onclick="mengKies(\'a\',\''+potten[i].kleur+'\')"></div>';
+    s += '<div class="pot'+(MENG.a===potten[i].kleur?' aan':'')+'" title="'+potten[i].naam+'" style="background:'+potten[i].kleur+'" onclick="mengKies(\'a\',\''+potten[i].kleur+'\')"></div>';
   s += '</div><div style="font-size:13px;color:#9b8491">Tweede potje</div><div class="potrij">';
   for(i=0;i<potten.length;i++)
-    s += '<div class="pot'+(MENG.b===potten[i].kleur?' aan':'')+'" style="background:'+potten[i].kleur+'" onclick="mengKies(\'b\',\''+potten[i].kleur+'\')"></div>';
+    s += '<div class="pot'+(MENG.b===potten[i].kleur?' aan':'')+'" title="'+potten[i].naam+'" style="background:'+potten[i].kleur+'" onclick="mengKies(\'b\',\''+potten[i].kleur+'\')"></div>';
   s += '</div>';
   var res = mengKleur();
   if(res){
@@ -2790,8 +3101,8 @@ function kleurZet(k, eerste){
 function wereldKaartje(id){
   var w = WERELDEN[id], t = w.thema;
   var mini, vb;
-  if(id==='monster'){ mini = tekenMonster(S.mlook, {achtergrond:false}); vb = '96 150 248 400'; }
-  else if(id==='raket'){ mini = tekenRaket(S.rlook, {achtergrond:false, grond:false}); vb = '110 50 220 440'; }
+  if(id==='monster'){ mini = tekenMonster(S.mlooks[S.mNu||0], {achtergrond:false}); vb = '96 150 248 400'; }
+  else if(id==='raket'){ mini = tekenRaket(S.rlooks[S.rNu||0], {achtergrond:false, grond:false}); vb = '110 50 220 440'; }
   else { mini = tekenPop(S.look, {achtergrond:false}); vb = '130 76 160 490'; }
   return '<button class="wereldkaart" style="background:linear-gradient(100deg,'+t.tintD+','+t.accent2+');'+
     'box-shadow:0 4px 0 '+t.accent2D+'" onclick="wereldZet(\''+id+'\')">'+
@@ -3003,6 +3314,7 @@ function allesWissen(){
 (function(){
   laden();
   migreerWinkel();
+  migreerPlekken();
   if(S.dag.datum !== VANDAAG()) nieuweDag();
   var geldig = S.dag.trio.filter(function(x){ return !!modusVan(x); });
   if(geldig.length !== 3){ S.dag.trio = kiesTrio(S.dag.datum); S.dag.gedaan = []; bewaren(); }
