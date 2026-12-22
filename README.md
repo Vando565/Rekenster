@@ -33,4 +33,4 @@ per browser.
 2. Op github.com → **Add file → Upload files** → de gewijzigde bestanden →
    **Commit changes**. De bestandsnaam moet exact `index.html` blijven.
 3. Alleen als iconen of manifest wijzigen: ook `VERSIE` in `sw.js` ophogen.
-   (Staat nu op `rekenster-5`.)
+   (Staat nu op `rekenster-6`.)

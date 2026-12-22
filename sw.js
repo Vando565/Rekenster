@@ -1,5 +1,5 @@
 /* Rekenster service worker — netwerk eerst, cache als reserve */
-var VERSIE = 'rekenster-5';
+var VERSIE = 'rekenster-6';
 var BESTANDEN = ['./', './index.html', './teller.js', './manifest.webmanifest', './icon.svg',
                  './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
@@ -21,10 +21,15 @@ self.addEventListener('fetch', function(e){
   /* alles van buiten de app (de bezoekersteller) laten we met rust:
      anders zou de app offline haar eigen HTML als antwoord geven */
   if(new URL(e.request.url).origin !== self.location.origin) return;
+  /* de versiecontrole vraagt index.html op met ?v=... ; die antwoorden
+     bewaren we niet, anders groeit de cache vol met losse adressen */
+  var bewaar = !(new URL(e.request.url).search);
   e.respondWith(
     fetch(e.request).then(function(r){
-      var kopie = r.clone();
-      caches.open(VERSIE).then(function(c){ c.put(e.request, kopie); });
+      if(bewaar){
+        var kopie = r.clone();
+        caches.open(VERSIE).then(function(c){ c.put(e.request, kopie); });
+      }
       return r;
     }).catch(function(){
       return caches.match(e.request).then(function(r){

@@ -14,4 +14,5 @@ cat parts/01_head.html \
     parts/09_studio.js \
     parts/10_ouders.js \
     parts/11_slot.html > index.html
+sed -i "s/@BOUWSTEMPEL@/$(date +%Y%m%d-%H%M%S)/" index.html
 echo "index.html gebouwd: $(wc -c < index.html) bytes"
