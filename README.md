@@ -18,13 +18,19 @@ werkt offline.
 
 ## Bestanden
 `index.html` is de hele app. Daarnaast horen `manifest.webmanifest`, `sw.js`,
-`icon.svg`, `icon-192.png`, `icon-512.png` en `icon-maskable-512.png` náást
-index.html te staan, anders toont de geïnstalleerde app een letter in plaats van
-het logo. De bron van de app staat in `parts/`.
+`teller.js`, `icon.svg`, `icon-192.png`, `icon-512.png` en
+`icon-maskable-512.png` náást index.html te staan, anders toont de
+geïnstalleerde app een letter in plaats van het logo. De bron van de app staat
+in `parts/`.
+
+`teller.js` is de bezoekersteller (GoatCounter, dashboard op
+`vando565.goatcounter.com`). Cookieloos, geen persoonsgegevens. Jezelf
+uitsluiten: open de app één keer met `#toggle-goatcounter` achter het adres,
+per browser.
 
 ## Een update uitrollen
 1. `./bouw.sh` — voegt de delen in `parts/` samen tot `index.html`.
 2. Op github.com → **Add file → Upload files** → de gewijzigde bestanden →
    **Commit changes**. De bestandsnaam moet exact `index.html` blijven.
 3. Alleen als iconen of manifest wijzigen: ook `VERSIE` in `sw.js` ophogen.
-   (Staat nu op `rekenster-4`.)
+   (Staat nu op `rekenster-5`.)

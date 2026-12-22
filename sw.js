@@ -1,6 +1,6 @@
 /* Rekenster service worker — netwerk eerst, cache als reserve */
-var VERSIE = 'rekenster-4';
-var BESTANDEN = ['./', './index.html', './manifest.webmanifest', './icon.svg',
+var VERSIE = 'rekenster-5';
+var BESTANDEN = ['./', './index.html', './teller.js', './manifest.webmanifest', './icon.svg',
                  './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function(e){
@@ -18,6 +18,9 @@ self.addEventListener('activate', function(e){
 });
 self.addEventListener('fetch', function(e){
   if(e.request.method !== 'GET') return;
+  /* alles van buiten de app (de bezoekersteller) laten we met rust:
+     anders zou de app offline haar eigen HTML als antwoord geven */
+  if(new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request).then(function(r){
       var kopie = r.clone();
