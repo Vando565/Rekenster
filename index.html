@@ -377,7 +377,7 @@ function themaZetten(){
 }
 
 var STANDAARD = {
-  naam:'Alice',
+  naam:'',
   wereld:'',
   sterren:0,
   gekocht:{},
@@ -2673,7 +2673,7 @@ function mengMaken(){
    ============================================================ */
 function tekenStart(){
   if(S.dag.datum !== VANDAAG()) nieuweDag();
-  el('halloNaam').textContent = 'Hallo ' + S.naam + '!';
+  el('halloNaam').textContent = S.naam ? ('Hallo ' + S.naam + '!') : 'Hallo!';
   el('halloSub').textContent = niveauNaam(S.niveau) + ' · ' + S.stats.goed + ' sommen goed';
   var doel = S.inst.dagdoel || 100, nu = Math.min(S.dag.sterren, doel);
   el('dagTekst').textContent = S.dag.sterren + ' / ' + doel;
@@ -2704,6 +2704,23 @@ function tekenStart(){
 /* ============================================================
    WERELDKEUZE
    ============================================================ */
+function naamVragen(){
+  dlgOpen('<h3>Hoe heet jij?</h3>'+
+    '<p style="font-size:14px;color:var(--grijs);margin:0 0 10px">Dan staat jouw naam op het startscherm.</p>'+
+    '<input type="text" id="naamIn" maxlength="14" autocomplete="off" autocapitalize="words" '+
+    'spellcheck="false" placeholder="Je naam" value="'+(S.naam||'').replace(/"/g,'')+'">'+
+    '<div class="dlgknoppen">'+
+    '<button class="knop klein" onclick="naamKlaar(true)">Overslaan</button>'+
+    '<button class="knop klein prim" onclick="naamKlaar()">Verder</button></div>');
+  setTimeout(function(){ var e = el('naamIn'); if(e){ e.focus(); e.select(); } }, 120);
+}
+function naamKlaar(overslaan){
+  if(!overslaan){
+    var v = (el('naamIn') ? el('naamIn').value : '') || '';
+    S.naam = v.trim().slice(0, 14);
+  }
+  bewaren(); tekenStart(); wereldKiezen(true);
+}
 function wereldKaartje(id){
   var w = WERELDEN[id], t = w.thema;
   var mini, vb;
@@ -2818,7 +2835,7 @@ function tekenOuders(){
   s += '</div>';
 
   s += '<div class="kaart"><h3>Instellingen</h3>'+
-    '<label class="veld">Naam</label><input type="text" id="inNaam" value="'+S.naam+'" oninput="S.naam=this.value;bewaren()">'+
+    '<label class="veld">Naam van het kind</label><input type="text" id="inNaam" maxlength="14" value="'+(S.naam||'')+'" oninput="S.naam=this.value.slice(0,14);bewaren()">'+
     '<label class="veld">Niveau</label><select id="inNiveau" onchange="S.niveau=+this.value;bewaren()">';
   for(i=1;i<=5;i++) s += '<option value="'+i+'"'+(S.niveau===i?' selected':'')+'>'+i+' — '+niveauNaam(i)+'</option>';
   s += '</select>'+
@@ -2913,7 +2930,7 @@ function allesWissen(){
   var geldig = S.dag.trio.filter(function(x){ return !!modusVan(x); });
   if(geldig.length !== 3){ S.dag.trio = kiesTrio(S.dag.datum); S.dag.gedaan = []; bewaren(); }
   if(!S.flitstijd) S.flitstijd = 1600;
-  if(!S.wereld){ S.wereld = 'studio'; themaZetten(); sterrenTonen(); tekenStart(); wereldKiezen(true); }
+  if(!S.wereld){ S.wereld = 'studio'; themaZetten(); sterrenTonen(); tekenStart(); naamVragen(); }
   else { themaZetten(); sterrenTonen(); tekenStart(); }
   if('serviceWorker' in navigator){
     try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
