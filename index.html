@@ -16,8 +16,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{
-  --roze:#ffd9e8; --roze-d:#ffbcd6; --rood:#e05a8a; --rood-d:#c4376c;
-  --lila:#b79ae8; --lila-d:#9a78d6; --room:#fff8fb; --wit:#ffffff;
+  /* themaslots: worden per wereld gezet (roze = studio, blauw = monster, groen = raket) */
+  --tint:#ffd9e8; --tint-d:#ffbcd6; --accent:#e05a8a; --accent-d:#c4376c;
+  --accent2:#b79ae8; --accent2-d:#9a78d6; --room:#fff8fb; --wit:#ffffff;
+  --bg1:#ffeef5; --bg2:#f6ecff; --bg3:#eef4ff; --zacht:#fff4f9; --lijn:#f6e9f0;
   --goud:#ffc94d; --goud-d:#f0ab1f; --mint:#7fd9c3; --tekst:#4a2c3d; --grijs:#9b8491;
   --groen:#3fb988; --oranje:#ff9a52;
 }
@@ -25,7 +27,7 @@
 html,body{margin:0;padding:0;height:100%;overflow:hidden}
 body{
   font-family:'Fredoka','Trebuchet MS','Segoe UI',sans-serif;
-  background:linear-gradient(170deg,#ffeef5 0%,#f6ecff 60%,#eef4ff 100%);
+  background:linear-gradient(170deg,var(--bg1) 0%,var(--bg2) 60%,var(--bg3) 100%);
   color:var(--tekst); user-select:none; -webkit-user-select:none;
   font-size:17px;
 }
@@ -37,13 +39,13 @@ body{
 .balk{display:flex;align-items:center;gap:8px;padding:10px 12px;
   padding-top:calc(10px + env(safe-area-inset-top));
   background:rgba(255,255,255,.72);backdrop-filter:blur(8px);
-  border-bottom:2px solid var(--roze-d);flex:0 0 auto}
+  border-bottom:2px solid var(--tint-d);flex:0 0 auto}
 .balk h1{font-size:19px;margin:0;flex:1;font-weight:700;letter-spacing:.3px}
 .sterbalk{display:flex;align-items:center;gap:5px;background:var(--goud);
   color:#6b4a00;font-weight:700;padding:5px 13px;border-radius:999px;font-size:16px;
   box-shadow:0 2px 0 var(--goud-d)}
-.terug{border:none;background:var(--wit);color:var(--rood);font-size:20px;
-  width:42px;height:42px;border-radius:14px;box-shadow:0 2px 0 var(--roze-d);cursor:pointer}
+.terug{border:none;background:var(--wit);color:var(--accent);font-size:20px;
+  width:42px;height:42px;border-radius:14px;box-shadow:0 2px 0 var(--tint-d);cursor:pointer}
 
 /* ---------- vulling ---------- */
 .vul{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;min-height:0}
@@ -54,11 +56,11 @@ body{
 /* ---------- knoppen ---------- */
 .knop{border:none;border-radius:18px;padding:14px 20px;font-size:17px;font-weight:700;
   font-family:inherit;cursor:pointer;background:var(--wit);color:var(--tekst);
-  box-shadow:0 3px 0 var(--roze-d);transition:transform .08s}
-.knop:active{transform:translateY(2px);box-shadow:0 1px 0 var(--roze-d)}
-.knop.prim{background:var(--rood);color:#fff;box-shadow:0 3px 0 var(--rood-d)}
-.knop.prim:active{box-shadow:0 1px 0 var(--rood-d)}
-.knop.lila{background:var(--lila);color:#fff;box-shadow:0 3px 0 var(--lila-d)}
+  box-shadow:0 3px 0 var(--tint-d);transition:transform .08s}
+.knop:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tint-d)}
+.knop.prim{background:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent-d)}
+.knop.prim:active{box-shadow:0 1px 0 var(--accent-d)}
+.knop.lila{background:var(--accent2);color:#fff;box-shadow:0 3px 0 var(--accent2-d)}
 .knop.goud{background:var(--goud);color:#6b4a00;box-shadow:0 3px 0 var(--goud-d)}
 .knop.klein{padding:9px 14px;font-size:15px;border-radius:13px}
 .knop[disabled]{opacity:.45}
@@ -69,9 +71,9 @@ body{
 .hallo .sub{font-size:14px;color:var(--grijs);margin:3px 0 0}
 .modusrooster{display:grid;grid-template-columns:1fr 1fr;gap:11px;max-width:620px;margin:0 auto}
 .modus{position:relative;background:var(--wit);border-radius:20px;padding:13px 11px 11px;
-  text-align:center;box-shadow:0 3px 0 var(--roze-d);cursor:pointer;border:none;
+  text-align:center;box-shadow:0 3px 0 var(--tint-d);cursor:pointer;border:none;
   font-family:inherit;color:var(--tekst);display:flex;flex-direction:column;align-items:center;gap:5px}
-.modus:active{transform:translateY(2px);box-shadow:0 1px 0 var(--roze-d)}
+.modus:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tint-d)}
 .modus .ic{width:52px;height:52px}
 .modus .nm{font-size:15px;font-weight:700;line-height:1.15}
 .modus .uitleg{font-size:11.5px;color:var(--grijs);line-height:1.2}
@@ -79,44 +81,44 @@ body{
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
 .modus .mster{position:absolute;top:7px;left:9px;font-size:11px;color:var(--goud-d);font-weight:700}
 
-.studioknop{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#ffb3d4,#c9a6f2);
+.studioknop{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,var(--tint-d),var(--accent2));
   color:#fff;border:none;border-radius:22px;padding:14px 18px;width:100%;max-width:620px;
-  margin:0 auto 13px;box-shadow:0 4px 0 #b47fd1;cursor:pointer;font-family:inherit}
-.studioknop:active{transform:translateY(2px);box-shadow:0 2px 0 #b47fd1}
+  margin:0 auto 13px;box-shadow:0 4px 0 var(--accent2-d);cursor:pointer;font-family:inherit}
+.studioknop:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent2-d)}
 .studioknop .tt{font-size:19px;font-weight:700;text-align:left;line-height:1.1}
 .studioknop .ss{font-size:12.5px;opacity:.92;text-align:left}
 .studioknop svg{width:46px;height:62px;flex:0 0 auto}
 
 .dagdoel{max-width:620px;margin:0 auto 12px;background:var(--wit);border-radius:18px;
-  padding:11px 14px;box-shadow:0 3px 0 var(--roze-d)}
+  padding:11px 14px;box-shadow:0 3px 0 var(--tint-d)}
 .dagdoel .rij{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:7px}
-.balkje{height:11px;background:#f1e4ec;border-radius:99px;overflow:hidden}
+.balkje{height:11px;background:var(--lijn);border-radius:99px;overflow:hidden}
 .balkje i{display:block;height:100%;background:linear-gradient(90deg,var(--goud),var(--oranje));border-radius:99px;transition:width .4s}
 
 /* ---------- oefenscherm ---------- */
-.vraagvak{background:var(--wit);border-radius:26px;padding:20px 18px;box-shadow:0 4px 0 var(--roze-d);
+.vraagvak{background:var(--wit);border-radius:26px;padding:20px 18px;box-shadow:0 4px 0 var(--tint-d);
   width:100%;max-width:460px;text-align:center}
 .som{font-size:52px;font-weight:700;letter-spacing:2px;line-height:1.1;margin:4px 0 2px}
-.som .leeg{display:inline-block;min-width:62px;border-bottom:5px solid var(--rood);
-  color:var(--rood)}
-.som .leeg.vol{border-bottom-color:var(--lila)}
+.som .leeg{display:inline-block;min-width:62px;border-bottom:5px solid var(--accent);
+  color:var(--accent)}
+.som .leeg.vol{border-bottom-color:var(--accent2)}
 .opdrachttekst{font-size:15px;color:var(--grijs);margin:0 0 6px}
 
 .toetsen{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:460px;margin-top:14px}
 .toets{border:none;background:var(--wit);border-radius:16px;padding:14px 0;font-size:25px;
-  font-weight:700;font-family:inherit;color:var(--tekst);box-shadow:0 3px 0 var(--roze-d);cursor:pointer}
-.toets:active{transform:translateY(2px);box-shadow:0 1px 0 var(--roze-d)}
-.toets.wis{background:#ffe3ee;color:var(--rood);font-size:20px}
+  font-weight:700;font-family:inherit;color:var(--tekst);box-shadow:0 3px 0 var(--tint-d);cursor:pointer}
+.toets:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tint-d)}
+.toets.wis{background:var(--zacht);color:var(--accent);font-size:20px}
 .toets.ok{background:var(--groen);color:#fff;box-shadow:0 3px 0 #2d9168;font-size:20px}
 
 .voortgang{display:flex;gap:5px;justify-content:center;margin:10px 0 0;flex-wrap:wrap}
-.vbol{width:11px;height:11px;border-radius:50%;background:#efe1ea}
-.vbol.g{background:var(--groen)}.vbol.f{background:var(--rood)}.vbol.nu{background:var(--lila);transform:scale(1.3)}
+.vbol{width:11px;height:11px;border-radius:50%;background:var(--lijn)}
+.vbol.g{background:var(--groen)}.vbol.f{background:var(--accent)}.vbol.nu{background:var(--accent2);transform:scale(1.3)}
 
 .oordeel{font-size:20px;font-weight:700;min-height:28px;margin:10px 0 0}
-.oordeel.g{color:var(--groen)}.oordeel.f{color:var(--rood)}
+.oordeel.g{color:var(--groen)}.oordeel.f{color:var(--accent)}
 
-.hulpknop{margin-top:12px;background:#f3ecff;color:var(--lila-d);box-shadow:0 3px 0 #ddcff5}
+.hulpknop{margin-top:12px;background:var(--zacht);color:var(--accent2-d);box-shadow:0 3px 0 var(--tint-d)}
 
 /* ---------- splitshuisje ---------- */
 .huisje{margin:0 auto;display:block}
@@ -136,22 +138,22 @@ body{
 #poppodium{width:100%;height:100%;display:block}
 .zoomrij{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:7px;z-index:5}
 .zoomknop{width:46px;height:46px;border:none;border-radius:14px;background:rgba(255,255,255,.9);
-  box-shadow:0 2px 0 var(--roze-d);cursor:pointer;font-size:21px;display:flex;align-items:center;
+  box-shadow:0 2px 0 var(--tint-d);cursor:pointer;font-size:21px;display:flex;align-items:center;
   justify-content:center;padding:0}
-.zoomknop.aan{background:var(--rood);color:#fff;box-shadow:0 2px 0 var(--rood-d)}
-.studiobalk{flex:0 0 auto;background:rgba(255,255,255,.82);border-top:2px solid var(--roze-d);
+.zoomknop.aan{background:var(--accent);color:#fff;box-shadow:0 2px 0 var(--accent-d)}
+.studiobalk{flex:0 0 auto;background:rgba(255,255,255,.82);border-top:2px solid var(--tint-d);
   padding-bottom:env(safe-area-inset-bottom)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:9px 10px 5px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:none;background:#fff0f6;color:var(--tekst);border-radius:13px;
+.tab{flex:0 0 auto;border:none;background:var(--zacht);color:var(--tekst);border-radius:13px;
   padding:8px 13px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
-.tab.aan{background:var(--rood);color:#fff}
+.tab.aan{background:var(--accent);color:#fff}
 .items{display:flex;gap:9px;overflow-x:auto;padding:7px 10px 12px;scrollbar-width:none}
 .items::-webkit-scrollbar{display:none}
 .item{position:relative;flex:0 0 auto;width:74px;background:var(--wit);border-radius:16px;
-  padding:6px 4px 5px;box-shadow:0 2px 0 var(--roze-d);cursor:pointer;border:3px solid transparent;
+  padding:6px 4px 5px;box-shadow:0 2px 0 var(--tint-d);cursor:pointer;border:3px solid transparent;
   text-align:center}
-.item.aan{border-color:var(--rood)}
+.item.aan{border-color:var(--accent)}
 .item .pv{width:100%;height:46px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .item .pv svg{width:100%;height:100%}
 .item .lb{font-size:10.5px;line-height:1.1;margin-top:2px;color:var(--grijs);
@@ -170,49 +172,49 @@ body{
 #studioItems .items:last-child{padding-bottom:12px}
 
 .pasbalk{position:absolute;left:0;right:0;bottom:0;display:flex;gap:9px;padding:10px 12px;
-  background:rgba(255,255,255,.95);border-top:2px solid var(--roze-d);z-index:8;align-items:center}
+  background:rgba(255,255,255,.95);border-top:2px solid var(--tint-d);z-index:8;align-items:center}
 .pasbalk .tt{flex:1;font-size:14px;font-weight:700;line-height:1.2}
 
 /* ---------- atelier ---------- */
 .mengvak{max-width:520px;margin:0 auto;background:var(--wit);border-radius:22px;padding:16px;
-  box-shadow:0 3px 0 var(--roze-d)}
+  box-shadow:0 3px 0 var(--tint-d)}
 .potrij{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:10px 0}
 .pot{width:46px;height:46px;border-radius:50%;border:3px solid transparent;cursor:pointer;
   box-shadow:inset 0 -4px 7px rgba(0,0,0,.18)}
 .pot.aan{border-color:var(--tekst);transform:scale(1.08)}
 .mengres{width:104px;height:104px;border-radius:50%;margin:12px auto;
-  box-shadow:inset 0 -6px 12px rgba(0,0,0,.18),0 3px 0 var(--roze-d)}
+  box-shadow:inset 0 -6px 12px rgba(0,0,0,.18),0 3px 0 var(--tint-d)}
 
 /* ---------- ouderpagina ---------- */
-.kaart{background:var(--wit);border-radius:18px;padding:14px;box-shadow:0 3px 0 var(--roze-d);
+.kaart{background:var(--wit);border-radius:18px;padding:14px;box-shadow:0 3px 0 var(--tint-d);
   margin:0 auto 13px;max-width:620px}
 .kaart h3{margin:0 0 9px;font-size:16px}
 .statrooster{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:9px}
-.stat{background:#fff4f9;border-radius:13px;padding:9px;text-align:center}
+.stat{background:var(--zacht);border-radius:13px;padding:9px;text-align:center}
 .stat b{display:block;font-size:19px}
 .stat span{font-size:11px;color:var(--grijs);line-height:1.15;display:block}
 .week{display:flex;gap:5px;align-items:flex-end;height:92px;margin-top:6px}
 .week div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
-.week i{display:block;width:100%;background:linear-gradient(180deg,var(--lila),var(--rood));
+.week i{display:block;width:100%;background:linear-gradient(180deg,var(--accent2),var(--accent));
   border-radius:6px 6px 0 0;min-height:3px}
 .week span{font-size:10px;color:var(--grijs)}
 label.veld{display:block;font-size:13px;color:var(--grijs);margin:9px 0 3px}
 input[type=text],input[type=number],select,textarea{width:100%;padding:10px;border-radius:12px;
-  border:2px solid var(--roze-d);font-family:inherit;font-size:16px;background:#fffafd;color:var(--tekst)}
+  border:2px solid var(--tint-d);font-family:inherit;font-size:16px;background:#fffafd;color:var(--tekst)}
 textarea{min-height:92px;resize:vertical}
 input[type=range]{width:100%}
 .schakel{display:flex;align-items:center;justify-content:space-between;padding:9px 0;
-  border-bottom:1px solid #f6e9f0;font-size:15px}
+  border-bottom:1px solid var(--lijn);font-size:15px}
 .schakel:last-child{border-bottom:none}
 .sw{width:52px;height:30px;border-radius:99px;background:#e7d8e2;position:relative;cursor:pointer;flex:0 0 auto}
 .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
   transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .sw.aan{background:var(--groen)}.sw.aan i{left:25px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:none;background:#f3ecff;color:var(--lila-d);border-radius:11px;padding:7px 11px;
+.chip{border:none;background:var(--zacht);color:var(--accent2-d);border-radius:11px;padding:7px 11px;
   font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
-.chip.aan{background:var(--lila);color:#fff}
-.lijstrij{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f6e9f0;font-size:15px}
+.chip.aan{background:var(--accent2);color:#fff}
+.lijstrij{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--lijn);font-size:15px}
 .lijstrij b{flex:1;font-weight:600}
 
 /* ---------- dialoog ---------- */
@@ -229,6 +231,22 @@ input[type=range]{width:100%}
   transition:opacity .25s;pointer-events:none;max-width:88%;text-align:center}
 .melding.aan{opacity:.95}
 
+.wereldkaart{display:flex;align-items:center;gap:14px;width:100%;border:none;border-radius:22px;
+  padding:14px 16px;margin-bottom:12px;cursor:pointer;font-family:inherit;color:#fff;text-align:left}
+.wereldkaart .tt{font-size:20px;font-weight:700;display:block;line-height:1.15}
+.wereldkaart .ss{font-size:13px;opacity:.93;display:block;margin-top:2px}
+.wereldkaart svg{width:58px;height:74px;flex:0 0 auto}
+.lanceerknop{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:6;
+  background:var(--accent);color:#fff;border:none;border-radius:999px;padding:12px 26px;
+  font-size:17px;font-weight:700;font-family:inherit;box-shadow:0 4px 0 var(--accent-d);cursor:pointer}
+.lanceerknop:active{transform:translateX(-50%) translateY(2px);box-shadow:0 2px 0 var(--accent-d)}
+#vlamGroep{opacity:0}
+.lanceren #vlamGroep{opacity:1}
+.lanceren #raketGroep{animation:lanceer 2.5s cubic-bezier(.4,0,.9,.35) forwards}
+@keyframes lanceer{0%{transform:translateY(0)}5%{transform:translate(3px,5px)}
+  10%{transform:translate(-3px,5px)}15%{transform:translate(3px,3px)}20%{transform:translate(-2px,2px)}
+  100%{transform:translateY(-840px)}}
+@keyframes beef{0%,100%{transform:translate(0,0)}25%{transform:translate(-1.5px,1px)}75%{transform:translate(1.5px,-1px)}}
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 .pop{animation:pop .32s ease-out}
 @keyframes wiebel{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
@@ -290,18 +308,13 @@ input[type=range]{width:100%}
 <section id="studioScherm" class="scherm">
   <div class="balk">
     <button class="terug" onclick="naar('start')">←</button>
-    <h1>Mijn studio</h1>
+    <h1 id="studioTitel">Mijn studio</h1>
     <div class="sterbalk"><span>⭐</span><span id="sterTeller4">0</span></div>
   </div>
   <div class="vul">
     <div class="podium" id="podium">
       <svg id="poppodium" viewBox="0 0 440 620" preserveAspectRatio="xMidYMid meet"></svg>
-      <div class="zoomrij">
-        <button class="zoomknop" id="zm-heel" onclick="zoomZet('heel')" title="Hele figuur">🧍</button>
-        <button class="zoomknop" id="zm-gezicht" onclick="zoomZet('gezicht')" title="Gezicht">👁️</button>
-        <button class="zoomknop" id="zm-hand" onclick="zoomZet('hand')" title="Nagels">💅</button>
-        <button class="zoomknop" onclick="atelierOpenen()" title="Kleuren mengen">🎨</button>
-      </div>
+      <div class="zoomrij" id="zoomRij"></div>
       <div class="pasbalk" id="pasBalk" style="display:none">
         <span class="tt" id="pasTekst"></span>
         <button class="knop klein" onclick="stopPassen()">Terug</button>
@@ -337,8 +350,35 @@ input[type=range]{width:100%}
 var SLEUTEL = 'rekenster-v1';
 var VANDAAG = function(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); };
 
+var WERELDEN = {
+  studio: {naam:'Mijn studio', sub:'Schmink, nagels, haar en kleren', emoji:'💄',
+    thema:{tint:'#ffd9e8', tintD:'#ffbcd6', accent:'#e05a8a', accentD:'#c4376c',
+           accent2:'#b79ae8', accent2D:'#9a78d6', bg1:'#ffeef5', bg2:'#f6ecff', bg3:'#eef4ff',
+           zacht:'#fff4f9', lijn:'#f6e9f0'}},
+  monster: {naam:'Mijn monster', sub:'Ogen, horens, vleugels en vacht', emoji:'👾',
+    thema:{tint:'#d6e8ff', tintD:'#aed0f5', accent:'#3f7fd1', accentD:'#2a5fa6',
+           accent2:'#6fb3e8', accent2D:'#4a8fc8', bg1:'#e8f2ff', bg2:'#e2ecff', bg3:'#edf6ff',
+           zacht:'#eef5ff', lijn:'#dde9f7'}},
+  raket: {naam:'Mijn raket', sub:'Vinnen, boosters en stickers', emoji:'🚀',
+    thema:{tint:'#d2f0e0', tintD:'#a8dec2', accent:'#2fa36a', accentD:'#1e7a4e',
+           accent2:'#5bbf9a', accent2D:'#3d9a77', bg1:'#e6f8ed', bg2:'#e1f4ee', bg3:'#ecf9f2',
+           zacht:'#ecf9f2', lijn:'#d9eee2'}}
+};
+function wereldNu(){ return WERELDEN[S.wereld] || WERELDEN.studio; }
+function themaZetten(){
+  var t = wereldNu().thema, r = document.documentElement.style;
+  r.setProperty('--tint', t.tint);       r.setProperty('--tint-d', t.tintD);
+  r.setProperty('--accent', t.accent);   r.setProperty('--accent-d', t.accentD);
+  r.setProperty('--accent2', t.accent2); r.setProperty('--accent2-d', t.accent2D);
+  r.setProperty('--bg1', t.bg1); r.setProperty('--bg2', t.bg2); r.setProperty('--bg3', t.bg3);
+  r.setProperty('--zacht', t.zacht); r.setProperty('--lijn', t.lijn);
+  var m = document.querySelector('meta[name=theme-color]');
+  if(m) m.setAttribute('content', t.tint);
+}
+
 var STANDAARD = {
   naam:'Alice',
+  wereld:'',
   sterren:0,
   gekocht:{},
   look:{
@@ -351,6 +391,10 @@ var STANDAARD = {
     achtergrond:'bg-roze'
   },
   flitstijd:1600,
+  mlook:{lijf:'ml-0', ogen:'mo-1', mond:'mm-0', horens:null, vleugels:null, staart:null,
+         poten:'mp-0', patroon:null, kleur:'kl-8', kleur2:'kl-6', achtergrond:'bg-lila'},
+  rlook:{neus:'rn-0', romp:'rr-0', vinnen:'rv-0', boosters:null, raam:'rw-0', sticker:null,
+         kleur:'kl-12', kleur2:'kl-2', achtergrond:'bg-nacht'},
   mix:[],
   gezien:{},
   niveau:2,
@@ -470,6 +514,10 @@ function sterrenBij(n){
   var d = VANDAAG();
   if(S.dag.datum !== d) nieuweDag();
   S.dag.sterren += n;
+  if(!S.dag.doelGehaald && S.dag.sterren >= (S.inst.dagdoel||100)){
+    S.dag.doelGehaald = true;
+    if(S.wereld==='raket') S.dag.lanceerklaar = true;
+  }
   if(!S.week[d]) S.week[d] = {goed:0, fout:0, sec:0, ster:false, verdiend:0};
   S.week[d].verdiend += n;
   sterrenTonen();
@@ -483,7 +531,7 @@ function sterrenTonen(){
 function zaad(str){ var h=0; for(var i=0;i<str.length;i++){ h = (h*31 + str.charCodeAt(i))>>>0; } return h; }
 function nieuweDag(){
   var d = VANDAAG();
-  S.dag = {datum:d, trio:kiesTrio(d), gedaan:[], sterren:0};
+  S.dag = {datum:d, trio:kiesTrio(d), gedaan:[], sterren:0, doelGehaald:false, lanceerklaar:false};
   if(!S.week[d]) S.week[d] = {goed:0, fout:0, sec:0, ster:false, verdiend:0};
   bewaren();
 }
@@ -1199,6 +1247,373 @@ function kettingSvg(vorm, c){
   return base + '<circle cx="210" cy="244" r="5" fill="'+c+'"/>';
 }
 /* ============================================================
+   DE MONSTERWERKPLAATS
+   Zelfde speelveld als het figuurtje (440 x 620), zodat het podium,
+   het passen en het kopen ongewijzigd blijven werken.
+   ============================================================ */
+var MZOOM = { heel:'0 0 440 620', gezicht:'120 230 200 200' };
+var MCLIP = 0;
+
+/* ---------- lijfvormen ---------- */
+var MLIJF = {
+  'ml-0': function(){ return {d:'M220,212 C302,212 332,282 332,352 C332,434 290,484 220,484 '+
+                                 'C150,484 108,434 108,352 C108,282 138,212 220,212 Z',
+                              oogY:312, mondY:392, br:200, top:212}; },
+  'ml-1': function(){ return {d:'M220,206 C266,206 288,258 294,312 C304,374 326,424 304,456 '+
+                                 'C276,494 164,494 136,456 C114,424 136,374 146,312 '+
+                                 'C152,258 174,206 220,206 Z',
+                              oogY:300, mondY:382, br:170, top:206}; },
+  'ml-2': function(){ return {d:'M136,222 h168 a30,30 0 0 1 30,30 v202 a30,30 0 0 1 -30,30 '+
+                                 'h-168 a30,30 0 0 1 -30,-30 v-202 a30,30 0 0 1 30,-30 Z',
+                              oogY:304, mondY:392, br:196, top:222}; },
+  'ml-3': function(){ return {d:'M220,186 C278,186 298,240 298,312 C298,404 288,478 220,478 '+
+                                 'C152,478 142,404 142,312 C142,240 162,186 220,186 Z',
+                              oogY:286, mondY:376, br:150, top:186}; },
+  'ml-4': function(){ var s = 'M', n = 26, cx = 220, cy = 350, rx = 112, ry = 128;
+      for(var i=0;i<n;i++){
+        var a = Math.PI*2*i/n, r = (i%2 ? 1 : 0.9);
+        s += (i?' L':'') + (cx + Math.cos(a)*rx*r).toFixed(1) + ',' + (cy + Math.sin(a)*ry*r).toFixed(1);
+      }
+      return {d:s+' Z', oogY:310, mondY:392, br:200, top:222}; }
+};
+function mlijf(id){ return (MLIJF[id] || MLIJF['ml-0'])(); }
+
+/* ---------- patronen, bijgesneden binnen het lijf ---------- */
+function mpatroon(id, c2, lijf){
+  if(!id) return '';
+  var s = '', i, j;
+  if(id==='mq-stip'){ for(i=0;i<7;i++) for(j=0;j<6;j++){
+      var x = 110 + j*40 + (i%2)*20, y = 220 + i*42;
+      s += '<circle cx="'+x+'" cy="'+y+'" r="10" fill="'+c2+'"/>'; } }
+  else if(id==='mq-streep'){ for(i=0;i<9;i++)
+      s += '<path d="M'+(80+i*42)+',180 L'+(130+i*42)+',520" stroke="'+c2+'" stroke-width="18" />'; }
+  else if(id==='mq-vlek'){ var p=[[170,280,34,26],[268,330,28,34],[196,410,38,24],[286,436,24,20],[138,350,22,28]];
+      for(i=0;i<p.length;i++) s += '<ellipse cx="'+p[i][0]+'" cy="'+p[i][1]+'" rx="'+p[i][2]+'" ry="'+p[i][3]+'" fill="'+c2+'"/>'; }
+  else if(id==='mq-schub'){ for(i=0;i<8;i++) for(j=0;j<7;j++){
+      var sx = 96 + j*36 + (i%2)*18, sy = 230 + i*34;
+      s += '<path d="M'+sx+','+sy+' q18,-22 36,0 q-18,16 -36,0 Z" fill="'+c2+'" opacity=".9"/>'; } }
+  else if(id==='mq-buik') s = '<ellipse cx="220" cy="396" rx="74" ry="86" fill="'+c2+'"/>';
+  else if(id==='mq-ster'){ var q=[[164,276],[272,308],[200,374],[288,420],[148,422],[232,466]];
+      for(i=0;i<q.length;i++) s += '<path d="M'+q[i][0]+','+(q[i][1]-14)+' l4.2,9 10,1 -7.4,7 2.2,9.8 -9,-5.2 -9,5.2 2.2,-9.8 -7.4,-7 10,-1 Z" fill="'+c2+'"/>'; }
+  else if(id==='mq-zigzag'){ for(i=0;i<5;i++){
+      var zy = 250 + i*58, z = 'M90,'+zy;
+      for(j=0;j<8;j++) z += ' l22,-16 l22,16';
+      s += '<path d="'+z+'" stroke="'+c2+'" stroke-width="11" fill="none" stroke-linejoin="round"/>'; } }
+  if(!s) return '';
+  var id2 = 'mp'+(++MCLIP);
+  return '<clipPath id="'+id2+'"><path d="'+lijf.d+'"/></clipPath><g clip-path="url(#'+id2+')">'+s+'</g>';
+}
+
+/* ---------- ogen ---------- */
+function moog(id, y){
+  function oog(cx, r, pupil){
+    return '<ellipse cx="'+cx+'" cy="'+y+'" rx="'+r+'" ry="'+(r*1.05).toFixed(1)+'" fill="#fffdfd"/>'+
+           '<ellipse cx="'+cx+'" cy="'+y+'" rx="'+r+'" ry="'+(r*1.05).toFixed(1)+'" fill="none" stroke="rgba(40,30,50,.16)" stroke-width="2"/>'+
+           '<circle cx="'+cx+'" cy="'+(y+r*0.12).toFixed(1)+'" r="'+(pupil||r*0.46).toFixed(1)+'" fill="#221a2a"/>'+
+           '<circle cx="'+(cx-r*0.3).toFixed(1)+'" cy="'+(y-r*0.33).toFixed(1)+'" r="'+(r*0.2).toFixed(1)+'" fill="#fff"/>';
+  }
+  if(id==='mo-0') return oog(220, 48);
+  if(id==='mo-1') return oog(186, 30) + oog(254, 30);
+  if(id==='mo-2') return oog(180, 42) + oog(260, 42);
+  if(id==='mo-3'){ var m3 = '<ellipse cx="220" cy="'+(y-48)+'" rx="24" ry="25" fill="#fffdfd"/>'+
+      '<ellipse cx="220" cy="'+(y-48)+'" rx="24" ry="25" fill="none" stroke="rgba(40,30,50,.16)" stroke-width="2"/>'+
+      '<circle cx="220" cy="'+(y-45)+'" r="11" fill="#221a2a"/><circle cx="213" cy="'+(y-54)+'" r="5" fill="#fff"/>';
+      return m3 + oog(180, 32) + oog(260, 32); }
+  if(id==='mo-4') return oog(176, 22) + oog(222, 22) + oog(268, 22) +
+                         '<ellipse cx="200" cy="'+(y+40)+'" rx="18" ry="19" fill="#fffdfd"/><circle cx="200" cy="'+(y+42)+'" r="8" fill="#221a2a"/>'+
+                         '<ellipse cx="244" cy="'+(y+40)+'" rx="18" ry="19" fill="#fffdfd"/><circle cx="244" cy="'+(y+42)+'" r="8" fill="#221a2a"/>';
+  if(id==='mo-5') return '<path d="M196,'+y+' C188,'+(y-60)+' 158,'+(y-70)+' 158,'+(y-92)+'" stroke="#8fa0b5" stroke-width="9" fill="none" stroke-linecap="round"/>'+
+                         '<path d="M244,'+y+' C252,'+(y-60)+' 282,'+(y-70)+' 282,'+(y-92)+'" stroke="#8fa0b5" stroke-width="9" fill="none" stroke-linecap="round"/>'+
+                         '<ellipse cx="158" cy="'+(y-100)+'" rx="26" ry="27" fill="#fffdfd"/><circle cx="158" cy="'+(y-98)+'" r="12" fill="#221a2a"/><circle cx="151" cy="'+(y-106)+'" r="5" fill="#fff"/>'+
+                         '<ellipse cx="282" cy="'+(y-100)+'" rx="26" ry="27" fill="#fffdfd"/><circle cx="282" cy="'+(y-98)+'" r="12" fill="#221a2a"/><circle cx="275" cy="'+(y-106)+'" r="5" fill="#fff"/>';
+  if(id==='mo-6') return oog(186, 32) + oog(254, 32) +
+                         '<path d="M156,'+(y-34)+' L216,'+(y-6)+' L216,'+(y-40)+' Z" fill="#2b2435"/>'+
+                         '<path d="M284,'+(y-34)+' L224,'+(y-6)+' L224,'+(y-40)+' Z" fill="#2b2435"/>';
+  return oog(186, 30) + oog(254, 30);
+}
+
+/* ---------- monden ---------- */
+function mmond(id, y, c2){
+  if(id==='mm-0') return '<path d="M178,'+y+' q42,34 84,0" stroke="#3a2a3e" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  if(id==='mm-1') return '<path d="M172,'+(y-12)+' q48,-10 96,0 q-6,56 -48,56 q-42,0 -48,-56 Z" fill="#6d2338"/>'+
+                         '<path d="M176,'+(y-10)+' q44,-8 88,0 q-2,15 -44,15 q-42,0 -44,-15 Z" fill="#fffaf8"/>'+
+                         '<path d="M196,'+(y-13)+' v15 M220,'+(y-14)+' v16 M244,'+(y-13)+' v15" stroke="#e6d7d4" stroke-width="2"/>'+
+                         '<path d="M196,'+(y+30)+' q24,-12 48,0 q-6,16 -24,16 q-18,0 -24,-16 Z" fill="#e8718a"/>';
+  if(id==='mm-2') return '<path d="M180,'+y+' q40,30 80,0" stroke="#3a2a3e" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+                         '<path d="M196,'+(y+11)+' l9,24 l9,-20 Z" fill="#fffaf8"/>'+
+                         '<path d="M228,'+(y+13)+' l9,20 l9,-24 Z" fill="#fffaf8"/>';
+  if(id==='mm-3') return '<ellipse cx="220" cy="'+(y+8)+'" rx="34" ry="30" fill="#6d2338"/>'+
+                         '<ellipse cx="220" cy="'+(y+20)+'" rx="20" ry="12" fill="#e8718a"/>';
+  if(id==='mm-4') return '<path d="M180,'+y+' q40,30 80,0" stroke="#3a2a3e" stroke-width="7" fill="none" stroke-linecap="round"/>'+
+                         '<path d="M206,'+(y+16)+' q14,-6 28,0 q4,34 -14,34 q-18,0 -14,-34 Z" fill="#e8718a"/>'+
+                         '<path d="M220,'+(y+26)+' v16" stroke="#d05c76" stroke-width="2.4"/>';
+  if(id==='mm-5'){ var z = 'M176,'+(y-6), i;
+      for(i=0;i<6;i++) z += ' l15,20 l15,-20';
+      return '<path d="M176,'+(y-6)+' q44,-14 88,0 q-6,48 -44,48 q-38,0 -44,-48 Z" fill="#6d2338"/>'+
+             '<path d="'+z+'" stroke="#fffaf8" stroke-width="9" fill="none" stroke-linejoin="round"/>'; }
+  if(id==='mm-6') return '<path d="M196,'+(y+6)+' h48" stroke="#3a2a3e" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  return '<path d="M178,'+y+' q42,34 84,0" stroke="#3a2a3e" stroke-width="7" fill="none" stroke-linecap="round"/>';
+}
+
+/* ---------- horens en oren ---------- */
+function mhoren(id, c1, c2, top){
+  var t = top;
+  if(id==='mh-klein') return '<path d="M172,'+(t+14)+' q-6,-40 20,-48 q-2,28 6,46 Z" fill="'+c2+'"/>'+
+                             '<path d="M268,'+(t+14)+' q6,-40 -20,-48 q2,28 -6,46 Z" fill="'+c2+'"/>';
+  if(id==='mh-groot') return '<path d="M168,'+(t+18)+' C140,'+(t-40)+' 176,'+(t-80)+' 206,'+(t-62)+
+                             ' C178,'+(t-50)+' 174,'+(t-16)+' 192,'+(t+12)+' Z" fill="'+c2+'"/>'+
+                             '<path d="M272,'+(t+18)+' C300,'+(t-40)+' 264,'+(t-80)+' 234,'+(t-62)+
+                             ' C262,'+(t-50)+' 266,'+(t-16)+' 248,'+(t+12)+' Z" fill="'+c2+'"/>';
+  if(id==='mh-een')   return '<path d="M198,'+(t+10)+' L220,'+(t-74)+' L242,'+(t+10)+' Z" fill="'+c2+'"/>'+
+                             '<path d="M210,'+(t-10)+' L220,'+(t-56)+' L230,'+(t-10)+' Z" fill="#fff" opacity=".25"/>';
+  if(id==='mh-oorpunt')return '<path d="M156,'+(t+40)+' L126,'+(t-28)+' L192,'+(t+6)+' Z" fill="'+c1+'"/>'+
+                             '<path d="M160,'+(t+34)+' L140,'+(t-10)+' L180,'+(t+12)+' Z" fill="'+c2+'" opacity=".7"/>'+
+                             '<path d="M284,'+(t+40)+' L314,'+(t-28)+' L248,'+(t+6)+' Z" fill="'+c1+'"/>'+
+                             '<path d="M280,'+(t+34)+' L300,'+(t-10)+' L260,'+(t+12)+' Z" fill="'+c2+'" opacity=".7"/>';
+  if(id==='mh-oorrond')return '<circle cx="146" cy="'+(t+12)+'" r="36" fill="'+c1+'"/><circle cx="146" cy="'+(t+12)+'" r="19" fill="'+c2+'" opacity=".75"/>'+
+                             '<circle cx="294" cy="'+(t+12)+'" r="36" fill="'+c1+'"/><circle cx="294" cy="'+(t+12)+'" r="19" fill="'+c2+'" opacity=".75"/>';
+  if(id==='mh-antenne')return '<path d="M196,'+(t+12)+' C188,'+(t-30)+' 170,'+(t-40)+' 168,'+(t-62)+'" stroke="'+c2+'" stroke-width="8" fill="none" stroke-linecap="round"/>'+
+                             '<circle cx="166" cy="'+(t-72)+'" r="15" fill="'+c2+'"/><circle cx="161" cy="'+(t-78)+'" r="5" fill="#fff" opacity=".6"/>'+
+                             '<path d="M244,'+(t+12)+' C252,'+(t-30)+' 270,'+(t-40)+' 272,'+(t-62)+'" stroke="'+c2+'" stroke-width="8" fill="none" stroke-linecap="round"/>'+
+                             '<circle cx="274" cy="'+(t-72)+'" r="15" fill="'+c2+'"/><circle cx="269" cy="'+(t-78)+'" r="5" fill="#fff" opacity=".6"/>';
+  if(id==='mh-kam'){ var s = '', i;
+      for(i=0;i<5;i++){ var x = 166 + i*27, h = 30 + (i===2?18:(i===1||i===3?10:0));
+        s += '<path d="M'+x+','+(t+16)+' L'+(x+13)+','+(t+16-h)+' L'+(x+26)+','+(t+16)+' Z" fill="'+c2+'"/>'; }
+      return s; }
+  return '';
+}
+
+/* ---------- vleugels ---------- */
+function mvleugel(id, c1, c2){
+  if(id==='mv-vleermuis') return '<path d="M126,300 C60,250 28,296 36,350 C70,330 86,352 96,374 C112,346 130,338 150,340 Z" fill="'+c2+'"/>'+
+    '<path d="M126,300 C88,296 62,318 56,344 M126,310 C96,318 80,340 78,360" stroke="'+c1+'" stroke-width="4" fill="none" opacity=".55"/>'+
+    '<path d="M314,300 C380,250 412,296 404,350 C370,330 354,352 344,374 C328,346 310,338 290,340 Z" fill="'+c2+'"/>'+
+    '<path d="M314,300 C352,296 378,318 384,344 M314,310 C344,318 360,340 362,360" stroke="'+c1+'" stroke-width="4" fill="none" opacity=".55"/>';
+  if(id==='mv-vlinder') return '<ellipse cx="86" cy="300" rx="56" ry="44" fill="'+c2+'" opacity=".92" transform="rotate(-18 86 300)"/>'+
+    '<ellipse cx="96" cy="376" rx="44" ry="34" fill="'+c2+'" opacity=".8" transform="rotate(14 96 376)"/>'+
+    '<circle cx="80" cy="294" r="13" fill="#fff" opacity=".55"/>'+
+    '<ellipse cx="354" cy="300" rx="56" ry="44" fill="'+c2+'" opacity=".92" transform="rotate(18 354 300)"/>'+
+    '<ellipse cx="344" cy="376" rx="44" ry="34" fill="'+c2+'" opacity=".8" transform="rotate(-14 344 376)"/>'+
+    '<circle cx="360" cy="294" r="13" fill="#fff" opacity=".55"/>';
+  if(id==='mv-veren'){ var s = '', i;
+      for(i=0;i<5;i++){ var a = -24 + i*14;
+        s += '<ellipse cx="'+(112-i*4)+'" cy="'+(290+i*22)+'" rx="46" ry="15" fill="'+c2+'" transform="rotate('+a+' '+(112-i*4)+' '+(290+i*22)+')"/>';
+        s += '<ellipse cx="'+(328+i*4)+'" cy="'+(290+i*22)+'" rx="46" ry="15" fill="'+c2+'" transform="rotate('+(-a)+' '+(328+i*4)+' '+(290+i*22)+')"/>'; }
+      return s; }
+  if(id==='mv-insect') return '<ellipse cx="116" cy="282" rx="40" ry="20" fill="#cfe6f7" opacity=".8" transform="rotate(-28 116 282)"/>'+
+    '<ellipse cx="112" cy="320" rx="34" ry="17" fill="#cfe6f7" opacity=".7" transform="rotate(-8 112 320)"/>'+
+    '<ellipse cx="324" cy="282" rx="40" ry="20" fill="#cfe6f7" opacity=".8" transform="rotate(28 324 282)"/>'+
+    '<ellipse cx="328" cy="320" rx="34" ry="17" fill="#cfe6f7" opacity=".7" transform="rotate(8 328 320)"/>';
+  return '';
+}
+
+/* ---------- staarten ---------- */
+function mstaart(id, c1, c2){
+  if(id==='ms-dik')   return '<path d="M316,430 C372,424 392,384 384,344 C370,392 344,404 310,404 Z" fill="'+c1+'"/>';
+  if(id==='ms-punt')  return '<path d="M314,436 C376,430 410,392 416,340 C396,398 356,412 308,412 Z" fill="'+c1+'"/>'+
+                             '<path d="M416,340 l-8,34 l22,-18 Z" fill="'+c2+'"/>';
+  if(id==='ms-krul')  return '<path d="M314,438 C372,446 402,418 396,382 C392,356 360,352 356,376 C354,392 372,396 378,384" stroke="'+c1+'" stroke-width="18" fill="none" stroke-linecap="round"/>';
+  if(id==='ms-bol')   return '<path d="M314,434 C366,440 394,414 398,378" stroke="'+c1+'" stroke-width="17" fill="none" stroke-linecap="round"/>'+
+                             '<circle cx="400" cy="362" r="24" fill="'+c2+'"/><circle cx="392" cy="354" r="8" fill="#fff" opacity=".45"/>';
+  if(id==='ms-stekel'){ var s = '<path d="M314,436 C372,430 404,398 410,352" stroke="'+c1+'" stroke-width="19" fill="none" stroke-linecap="round"/>', i;
+      for(i=0;i<4;i++){ var x = 340 + i*22, y = 428 - i*22;
+        s += '<path d="M'+x+','+y+' l6,-20 l12,12 Z" fill="'+c2+'"/>'; }
+      return s; }
+  return '';
+}
+
+/* ---------- poten ---------- */
+function mpoot(id, c1, c2){
+  function paar(inner){ return '<g transform="translate(180,470)">'+inner+'</g><g transform="translate(260,470) scale(-1,1)">'+inner+'</g>'; }
+  if(id==='mp-0') return paar('<path d="M-18,0 v24 q0,14 18,14 q18,0 18,-14 V0 Z" fill="'+c1+'"/>'+
+                              '<ellipse cx="0" cy="40" rx="24" ry="13" fill="'+c2+'"/>');
+  if(id==='mp-lang') return paar('<path d="M-11,0 v54 q0,13 11,13 q11,0 11,-13 V0 Z" fill="'+c1+'"/>'+
+                              '<ellipse cx="2" cy="70" rx="24" ry="12" fill="'+c2+'"/>');
+  if(id==='mp-klauw') return paar('<path d="M-18,0 v22 q0,14 18,14 q18,0 18,-14 V0 Z" fill="'+c1+'"/>'+
+                              '<path d="M-24,36 h48 q2,12 -24,12 q-26,0 -24,-12 Z" fill="'+c2+'"/>'+
+                              '<path d="M-18,48 l-4,10 M0,50 l0,10 M18,48 l4,10" stroke="'+c2+'" stroke-width="5" stroke-linecap="round"/>');
+  if(id==='mp-veel'){ var s = '', i;
+      for(i=0;i<3;i++){ var x = 150 + i*48;
+        s += '<path d="M'+x+',462 q-10,30 -4,52" stroke="'+c1+'" stroke-width="13" fill="none" stroke-linecap="round"/>';
+        s += '<path d="M'+(x+140)+',462 q10,30 4,52" stroke="'+c1+'" stroke-width="13" fill="none" stroke-linecap="round"/>'; }
+      return s; }
+  if(id==='mp-rol') return '<circle cx="178" cy="498" r="26" fill="'+c1+'"/><circle cx="178" cy="498" r="11" fill="'+c2+'"/>'+
+                           '<circle cx="262" cy="498" r="26" fill="'+c1+'"/><circle cx="262" cy="498" r="11" fill="'+c2+'"/>';
+  return paar('<path d="M-18,0 v24 q0,14 18,14 q18,0 18,-14 V0 Z" fill="'+c1+'"/>'+
+              '<ellipse cx="0" cy="40" rx="24" ry="13" fill="'+c2+'"/>');
+}
+
+/* ---------- het hele monster ---------- */
+function tekenMonster(look, opt){
+  opt = opt || {};
+  var c1 = look.kleur ? kleurVan(look.kleur) : '#7fc0ef';
+  var c2 = look.kleur2 ? kleurVan(look.kleur2) : '#7fd9c3';
+  var donker = schaduwVan(c1);
+  var lijf = mlijf(look.lijf);
+  var s = '';
+  if(opt.achtergrond !== false) s += achtergrondSvg(look.achtergrond);
+  s += '<ellipse cx="220" cy="528" rx="104" ry="16" fill="#000" opacity=".11"/>';
+  s += mvleugel(look.vleugels, c1, c2);
+  s += mstaart(look.staart, c1, c2);
+  s += mhoren(look.horens, c1, c2, lijf.top);
+  s += mpoot(look.poten, c1, c2);
+  s += '<path d="'+lijf.d+'" fill="'+c1+'"/>';
+  s += mpatroon(look.patroon, c2, lijf);
+  s += '<path d="'+lijf.d+'" fill="none" stroke="'+donker+'" stroke-width="4" opacity=".35"/>';
+  s += moog(look.ogen, lijf.oogY);
+  s += mmond(look.mond, lijf.mondY, c2);
+  return s;
+}
+/* ============================================================
+   DE RAKETBASIS
+   Zelfde speelveld (440 x 620). De raket zit in een eigen groep,
+   zodat ze bij een lancering als geheel kan opstijgen.
+   ============================================================ */
+var RZOOM = { heel:'0 0 440 620' };
+var RCLIP = 0;
+
+/* ---------- neuskegels ---------- */
+function rneus(id, c1, c2){
+  if(id==='rn-rond')    return '<path d="M160,206 C160,120 184,80 220,80 C256,80 280,120 280,206 Z" fill="'+c2+'"/>';
+  if(id==='rn-slank')   return '<path d="M176,206 C176,110 200,56 220,56 C240,56 264,110 264,206 Z" fill="'+c2+'"/>';
+  if(id==='rn-capsule') return '<path d="M164,206 C164,128 186,92 220,92 C254,92 276,128 276,206 Z" fill="'+c2+'"/>'+
+                               '<rect x="156" y="196" width="128" height="16" rx="8" fill="'+schaduwVan(c2)+'"/>';
+  if(id==='rn-dubbel')  return '<path d="M168,206 C168,124 190,86 220,86 C250,86 272,124 272,206 Z" fill="'+c2+'"/>'+
+                               '<rect x="170" y="150" width="100" height="12" rx="6" fill="#fff" opacity=".5"/>'+
+                               '<circle cx="220" cy="74" r="9" fill="'+schaduwVan(c2)+'"/>';
+  /* punt */
+  return '<path d="M220,70 L282,206 L158,206 Z" fill="'+c2+'"/>'+
+         '<path d="M220,70 L250,206 L220,206 Z" fill="#fff" opacity=".16"/>';
+}
+
+/* ---------- rompen ---------- */
+var RROMP = {
+  'rr-recht':  {d:'M160,200 h120 v232 h-120 Z', l:160, r:280, raamY:268},
+  'rr-dik':    {d:'M152,200 q68,-8 136,0 q10,120 0,232 q-68,10 -136,0 q-10,-112 0,-232 Z', l:152, r:288, raamY:270},
+  'rr-getrapt':{d:'M172,200 h96 v104 h20 v128 h-156 V304 h20 Z', l:152, r:288, raamY:252},
+  'rr-ton':    {d:'M166,200 q54,-6 108,0 q24,116 0,232 q-54,8 -108,0 q-24,-116 0,-232 Z', l:154, r:286, raamY:272},
+  'rr-shuttle':{d:'M176,200 q44,-6 88,0 l16,74 v158 h-120 V274 Z', l:160, r:280, raamY:258}
+};
+function rromp(id){ return RROMP[id] || RROMP['rr-recht']; }
+
+/* ---------- vinnen ---------- */
+function rvin(id, c2, romp){
+  var L = romp.l, R = romp.r;
+  if(id==='rv-klein') return '<path d="M'+L+',392 L'+(L-40)+',452 L'+L+',452 Z" fill="'+c2+'"/>'+
+                             '<path d="M'+R+',392 L'+(R+40)+',452 L'+R+',452 Z" fill="'+c2+'"/>';
+  if(id==='rv-groot') return '<path d="M'+L+',330 L'+(L-66)+',470 L'+L+',470 Z" fill="'+c2+'"/>'+
+                             '<path d="M'+R+',330 L'+(R+66)+',470 L'+R+',470 Z" fill="'+c2+'"/>';
+  if(id==='rv-pijl')  return '<path d="M'+L+',344 L'+(L-58)+',468 L'+(L-20)+',468 L'+L+',416 Z" fill="'+c2+'"/>'+
+                             '<path d="M'+R+',344 L'+(R+58)+',468 L'+(R+20)+',468 L'+R+',416 Z" fill="'+c2+'"/>';
+  if(id==='rv-gebogen')return '<path d="M'+L+',340 C'+(L-50)+',392 '+(L-62)+',440 '+(L-56)+',468 L'+L+',468 Z" fill="'+c2+'"/>'+
+                             '<path d="M'+R+',340 C'+(R+50)+',392 '+(R+62)+',440 '+(R+56)+',468 L'+R+',468 Z" fill="'+c2+'"/>';
+  if(id==='rv-vier')  return '<path d="M'+L+',350 L'+(L-54)+',464 L'+L+',464 Z" fill="'+c2+'"/>'+
+                             '<path d="M'+R+',350 L'+(R+54)+',464 L'+R+',464 Z" fill="'+c2+'"/>'+
+                             '<path d="M196,404 L176,470 h88 l-20,-66 Z" fill="'+schaduwVan(c2)+'"/>';
+  return '';
+}
+
+/* ---------- boosters ---------- */
+function rbooster(id, c1, c2, romp){
+  var L = romp.l, R = romp.r;
+  function buis(x, w, top){
+    var cb = schaduwVan(c1);
+    return '<rect x="'+(x-w/2)+'" y="'+top+'" width="'+w+'" height="'+(452-top)+'" rx="'+(w/2)+'" fill="'+cb+'"/>'+
+           '<path d="M'+(x-w/2)+','+(top+10)+' q'+(w/2)+',-22 '+w+',0 Z" fill="'+c2+'"/>'+
+           '<rect x="'+(x-w/2-4)+'" y="444" width="'+(w+8)+'" height="18" rx="7" fill="'+schaduwVan(cb)+'"/>';
+  }
+  if(id==='rb-klein') return buis(L-20, 34, 320) + buis(R+20, 34, 320);
+  if(id==='rb-groot') return buis(L-26, 48, 268) + buis(R+26, 48, 268);
+  if(id==='rb-vier')  return buis(L-18, 28, 330) + buis(L-46, 24, 356) + buis(R+18, 28, 330) + buis(R+46, 24, 356);
+  if(id==='rb-zij')   return buis(L-30, 54, 212) + buis(R+30, 54, 212);
+  return '';
+}
+
+/* ---------- raampjes ---------- */
+function rraam(id, romp){
+  var y = romp.raamY;
+  function ruit(cx, cy, r){
+    return '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r+6)+'" fill="#c9d4e6"/>'+
+           '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#8fd4f5"/>'+
+           '<path d="M'+(cx-r*0.6)+','+(cy-r*0.2)+' a'+r+','+r+' 0 0 1 '+(r*0.8)+',-'+(r*0.6)+'" stroke="#fff" stroke-width="'+(r*0.3)+'" fill="none" opacity=".7" stroke-linecap="round"/>';
+  }
+  if(id==='rw-groot') return ruit(220, y, 40);
+  if(id==='rw-drie')  return ruit(220, y-28, 17) + ruit(220, y+10, 17) + ruit(220, y+48, 17);
+  if(id==='rw-cockpit')return '<rect x="176" y="'+(y-26)+'" width="88" height="52" rx="26" fill="#c9d4e6"/>'+
+                              '<rect x="182" y="'+(y-20)+'" width="76" height="40" rx="20" fill="#8fd4f5"/>'+
+                              '<path d="M192,'+(y-6)+' q14,-14 30,-12" stroke="#fff" stroke-width="7" fill="none" opacity=".65" stroke-linecap="round"/>';
+  if(id==='rw-geen')  return '';
+  return ruit(220, y, 26);
+}
+
+/* ---------- stickers, bijgesneden binnen de romp ---------- */
+function rsticker(id, c2, romp){
+  if(!id) return '';
+  var s = '', i;
+  if(id==='rs-streep'){ for(i=0;i<4;i++) s += '<rect x="130" y="'+(236+i*52)+'" width="180" height="18" fill="'+c2+'"/>'; }
+  else if(id==='rs-vlam') s = '<path d="M126,440 L146,372 L160,404 L180,330 L196,386 L220,312 L244,386 L260,330 L280,404 L294,372 L314,440 Z" fill="'+c2+'"/>'+
+      '<path d="M150,440 L168,392 L186,424 L220,356 L254,424 L272,392 L290,440 Z" fill="#fff" opacity=".22"/>';
+  else if(id==='rs-ster'){ var p=[[186,250],[256,286],[196,332],[262,370],[182,398]];
+      for(i=0;i<p.length;i++) s += '<path d="M'+p[i][0]+','+(p[i][1]-15)+' l4.5,9.6 10.6,1.1 -7.9,7.5 2.3,10.5 -9.5,-5.6 -9.5,5.6 2.3,-10.5 -7.9,-7.5 10.6,-1.1 Z" fill="'+c2+'"/>'; }
+  else if(id==='rs-blok'){ for(i=0;i<10;i++){ var bx = 140 + (i%3)*56, by = 232 + Math.floor(i/3)*52;
+      s += '<rect x="'+bx+'" y="'+by+'" width="40" height="34" rx="6" fill="'+c2+'" opacity=".92"/>'; } }
+  else if(id==='rs-nummer') s = '<text x="220" y="330" text-anchor="middle" font-family="Fredoka,Trebuchet MS,sans-serif" '+
+      'font-size="104" font-weight="700" fill="'+c2+'">1</text>';
+  else if(id==='rs-bliksem') s = '<path d="M236,222 L176,320 h40 l-22,98 l74,-116 h-42 Z" fill="'+c2+'"/>';
+  else if(id==='rs-stip'){ for(i=0;i<12;i++) s += '<circle cx="'+(150+(i%3)*58)+'" cy="'+(240+Math.floor(i/3)*50)+'" r="13" fill="'+c2+'"/>'; }
+  if(!s) return '';
+  var cid = 'rs'+(++RCLIP);
+  return '<clipPath id="'+cid+'"><path d="'+romp.d+'"/></clipPath><g clip-path="url(#'+cid+')">'+s+'</g>';
+}
+
+/* ---------- de hele raket ---------- */
+function tekenRaket(look, opt){
+  opt = opt || {};
+  var c1 = look.kleur ? kleurVan(look.kleur) : '#fbf6fa';
+  var c2 = look.kleur2 ? kleurVan(look.kleur2) : '#e04a5f';
+  var romp = rromp(look.romp);
+  var s = '';
+  if(opt.achtergrond !== false) s += achtergrondSvg(look.achtergrond);
+  if(opt.grond !== false){
+    s += '<ellipse cx="220" cy="520" rx="150" ry="22" fill="#000" opacity=".12"/>';
+    s += '<path d="M120,520 h200 l-24,-34 h-152 Z" fill="#8a94a8" opacity=".55"/>';
+  }
+  s += '<g id="raketGroep">';
+  /* vlam, alleen zichtbaar tijdens de lancering */
+  s += '<g id="vlamGroep" style="transform-origin:220px 460px">'+
+       '<path d="M186,452 q34,78 34,120 q0,-42 34,-120 Z" fill="#ff9a52"/>'+
+       '<path d="M198,452 q22,56 22,86 q0,-30 22,-86 Z" fill="#ffd166"/>'+
+       '<path d="M208,452 q12,34 12,52 q0,-18 12,-52 Z" fill="#fff6c9"/></g>';
+  s += rbooster(look.boosters, c1, c2, romp);
+  s += rvin(look.vinnen, c2, romp);
+  s += '<path d="'+romp.d+'" fill="'+c1+'"/>';
+  s += rsticker(look.sticker, c2, romp);
+  s += '<path d="'+romp.d+'" fill="none" stroke="'+schaduwVan(c1)+'" stroke-width="3.5" opacity=".4"/>';
+  s += rneus(look.neus, c1, c2);
+  s += rraam(look.raam, romp);
+  s += '<rect x="'+(romp.l-8)+'" y="430" width="'+(romp.r-romp.l+16)+'" height="22" rx="9" fill="'+schaduwVan(c1)+'"/>';
+  s += '</g>';
+  return s;
+}
+
+/* ---------- lanceren ---------- */
+var LANCEERT = false;
+function lanceren(){
+  if(LANCEERT) return;
+  var sv = el('poppodium'); if(!sv) return;
+  LANCEERT = true;
+  piep(180,.5,'sawtooth');
+  setTimeout(function(){ piep(260,.6,'sawtooth'); }, 260);
+  sv.classList.add('lanceren');
+  var kn = el('lanceerKnop'); if(kn) kn.disabled = true;
+  setTimeout(function(){
+    sv.classList.remove('lanceren');
+    LANCEERT = false;
+    var k = el('lanceerKnop'); if(k) k.disabled = false;
+    confetti(18);
+  }, 2600);
+}
+/* ============================================================
    WINKELWAREN — alles wat ze kan kopen of kiezen
    kleur is goedkoop, vorm is duur: elke vorm een keer getekend
    ============================================================ */
@@ -1335,7 +1750,7 @@ for(i=0;i<BGS.length;i++)
   voegToe({id:BGS[i][1], cat:'achtergrond', naam:BGS[i][0], prijs:0});
 
 /* ---------------- tabbladen van de studio ---------------- */
-var TABS = [
+var TABS_STUDIO = [
   {cat:'gezicht',    naam:'Gezichtje',  veld:'gezicht'},
   {cat:'schmink',    naam:'Schmink',    veld:'schmink',    uit:true},
   {cat:'oogschaduw', naam:'Oogschaduw', veld:'oogschaduw', uit:true},
@@ -1357,6 +1772,94 @@ var TABS = [
   {cat:'huid',       naam:'Huid',       veld:'huid'},
   {cat:'achtergrond',naam:'Achtergrond',veld:'achtergrond'}
 ];
+
+/* ============================================================
+   MONSTERWERKPLAATS — onderdelen
+   ============================================================ */
+function reeks(cat, pre, lijst){
+  for(var k=0;k<lijst.length;k++)
+    voegToe({id:lijst[k][1], cat:cat, naam:lijst[k][0], vorm:lijst[k][1], prijs:lijst[k][2]});
+}
+reeks('mlijf','ml',[['Bol','ml-0',0],['Peer','ml-1',200],['Blok','ml-2',220],
+                    ['Slungel','ml-3',240],['Stekelig','ml-4',300]]);
+reeks('mogen','mo',[['Twee ogen','mo-1',0],['Eén groot oog','mo-0',160],['Grote ogen','mo-2',140],
+                    ['Drie ogen','mo-3',220],['Vijf ogen','mo-4',280],['Op steeltjes','mo-5',300],
+                    ['Boze ogen','mo-6',180]]);
+reeks('mmond','mm',[['Glimlach','mm-0',0],['Grote lach','mm-1',160],['Slagtanden','mm-2',200],
+                    ['Open mond','mm-3',120],['Tong uit','mm-4',180],['Scherpe tanden','mm-5',240],
+                    ['Streepje','mm-6',100]]);
+reeks('mhorens','mh',[['Kleine horens','mh-klein',160],['Grote horens','mh-groot',260],
+                      ['Eén hoorn','mh-een',220],['Puntige oren','mh-oorpunt',180],
+                      ['Ronde oren','mh-oorrond',180],['Antennes','mh-antenne',240],
+                      ['Stekelkam','mh-kam',280]]);
+reeks('mvleugels','mv',[['Vleermuisvleugels','mv-vleermuis',320],['Vlindervleugels','mv-vlinder',340],
+                        ['Veren','mv-veren',380],['Insectenvleugels','mv-insect',280]]);
+reeks('mstaart','ms',[['Dikke staart','ms-dik',160],['Puntstaart','ms-punt',200],
+                      ['Krulstaart','ms-krul',200],['Bolstaart','ms-bol',240],
+                      ['Stekelstaart','ms-stekel',280]]);
+reeks('mpoten','mp',[['Korte pootjes','mp-0',0],['Lange poten','mp-lang',140],
+                     ['Klauwen','mp-klauw',200],['Veel pootjes','mp-veel',240],['Wieltjes','mp-rol',260]]);
+reeks('mpatroon','mq',[['Stippen','mq-stip',120],['Strepen','mq-streep',120],['Vlekken','mq-vlek',140],
+                       ['Schubben','mq-schub',200],['Buikplaat','mq-buik',160],
+                       ['Sterretjes','mq-ster',180],['Zigzag','mq-zigzag',180]]);
+
+/* ============================================================
+   RAKETBASIS — onderdelen
+   ============================================================ */
+reeks('rneus','rn',[['Punt','rn-punt',0],['Rond','rn-rond',140],['Slank','rn-slank',180],
+                    ['Capsule','rn-capsule',220],['Dubbel','rn-dubbel',240]]);
+reeks('rromp','rr',[['Recht','rr-recht',0],['Dik','rr-dik',180],['Getrapt','rr-getrapt',240],
+                    ['Ton','rr-ton',220],['Shuttle','rr-shuttle',300]]);
+reeks('rvinnen','rv',[['Kleine vinnen','rv-klein',0],['Grote vinnen','rv-groot',160],
+                      ['Pijlvinnen','rv-pijl',200],['Gebogen vinnen','rv-gebogen',220],
+                      ['Vier vinnen','rv-vier',260]]);
+reeks('rboosters','rb',[['Twee kleine','rb-klein',220],['Twee grote','rb-groot',300],
+                        ['Vier boosters','rb-vier',380],['Zijraketten','rb-zij',400]]);
+reeks('rraam','rw',[['Rond raam','rw-rond',0],['Groot bolraam','rw-groot',160],
+                    ['Drie raampjes','rw-drie',180],['Cockpit','rw-cockpit',240],['Geen raam','rw-geen',0]]);
+reeks('rsticker','rs',[['Strepen','rs-streep',120],['Vlammen','rs-vlam',200],['Sterren','rs-ster',160],
+                       ['Blokken','rs-blok',140],['Nummer 1','rs-nummer',180],
+                       ['Bliksem','rs-bliksem',200],['Stippen','rs-stip',120]]);
+
+var TABS_MONSTER = [
+  {cat:'mlijf',     naam:'Lijf',          veld:'lijf'},
+  {cat:'mogen',     naam:'Ogen',          veld:'ogen'},
+  {cat:'mmond',     naam:'Mond',          veld:'mond'},
+  {cat:'mkleur',    naam:'Kleur',         veld:'kleur',   bron:'stofkleur'},
+  {cat:'mkleur2',   naam:'Tweede kleur',  veld:'kleur2',  bron:'stofkleur'},
+  {cat:'mpatroon',  naam:'Patroon',       veld:'patroon', uit:true},
+  {cat:'mhorens',   naam:'Horens en oren',veld:'horens',  uit:true},
+  {cat:'mvleugels', naam:'Vleugels',      veld:'vleugels',uit:true},
+  {cat:'mstaart',   naam:'Staart',        veld:'staart',  uit:true},
+  {cat:'mpoten',    naam:'Poten',         veld:'poten'},
+  {cat:'achtergrond',naam:'Achtergrond',  veld:'achtergrond'}
+];
+var TABS_RAKET = [
+  {cat:'rromp',     naam:'Romp',          veld:'romp'},
+  {cat:'rneus',     naam:'Neus',          veld:'neus'},
+  {cat:'rvinnen',   naam:'Vinnen',        veld:'vinnen'},
+  {cat:'rboosters', naam:'Boosters',      veld:'boosters',uit:true},
+  {cat:'rraam',     naam:'Raam',          veld:'raam'},
+  {cat:'rkleur',    naam:'Kleur',         veld:'kleur',   bron:'stofkleur'},
+  {cat:'rkleur2',   naam:'Tweede kleur',  veld:'kleur2',  bron:'stofkleur'},
+  {cat:'rsticker',  naam:'Stickers',      veld:'sticker', uit:true},
+  {cat:'achtergrond',naam:'Achtergrond',  veld:'achtergrond'}
+];
+function tabsNu(){
+  if(S.wereld==='monster') return TABS_MONSTER;
+  if(S.wereld==='raket')   return TABS_RAKET;
+  return TABS_STUDIO;
+}
+function huidigeLook(){
+  if(S.wereld==='monster') return S.mlook;
+  if(S.wereld==='raket')   return S.rlook;
+  return S.look;
+}
+function tekenWereld(look, opt){
+  if(S.wereld==='monster') return tekenMonster(look, opt);
+  if(S.wereld==='raket')   return tekenRaket(look, opt);
+  return tekenPop(look, opt);
+}
 var MIXBAAR = {oogschaduw:1, lippen:1, blush:1, nagellak:1, eyeliner:1, stofkleur:1};
 /* tabbladen waar na de vorm ook een kleurenrij hoort */
 var KLEURVELD = {kleren:'klerenKleur', schoenen:'schoenKleur'};
@@ -1902,32 +2405,63 @@ function einde(){
    ============================================================ */
 var TAB = 'schmink', ZOOMSTAND = 'heel', PASSEN = null;
 
+function zoomTabel(){
+  if(S.wereld==='monster') return MZOOM;
+  if(S.wereld==='raket')   return RZOOM;
+  return ZOOM;
+}
 function nuTekenen(){
-  var look = PASSEN ? pasLook() : S.look;
-  el('poppodium').innerHTML = tekenPop(look);
-  el('poppodium').setAttribute('viewBox', ZOOM[ZOOMSTAND]);
+  var look = PASSEN ? pasLook() : huidigeLook();
+  var z = zoomTabel();
+  if(!z[ZOOMSTAND]) ZOOMSTAND = 'heel';
+  el('poppodium').innerHTML = tekenWereld(look);
+  el('poppodium').setAttribute('viewBox', z[ZOOMSTAND]);
 }
 function pasLook(){
-  var l = JSON.parse(JSON.stringify(S.look));
+  var l = JSON.parse(JSON.stringify(huidigeLook()));
   if(PASSEN){ l[PASSEN.veld] = PASSEN.id; }
   return l;
 }
 function zoomZet(st){
+  var z = zoomTabel();
+  if(!z[st]) st = 'heel';
   ZOOMSTAND = st;
-  var k = ['heel','gezicht','hand'];
-  for(var i=0;i<k.length;i++){ var e = el('zm-'+k[i]); if(e) e.classList.toggle('aan', k[i]===st); }
+  for(var k in z){ var e = el('zm-'+k); if(e) e.classList.toggle('aan', k===st); }
   var sv = el('poppodium');
-  sv.style.transition = 'none';
-  sv.setAttribute('viewBox', ZOOM[st]);
+  sv.setAttribute('viewBox', z[st]);
 }
-function tabVan(cat){ for(var i=0;i<TABS.length;i++) if(TABS[i].cat===cat) return TABS[i]; return TABS[0]; }
+function tabVan(cat){ var T = tabsNu();
+  for(var i=0;i<T.length;i++) if(T[i].cat===cat) return T[i];
+  return T[0]; }
+function zoomRij(){
+  var z = zoomTabel(), titels = {heel:'Alles', gezicht:'Gezicht', hand:'Nagels'};
+  var emoji = {heel:'🔍', gezicht:'👁️', hand:'💅'}, s = '';
+  for(var k in z) if(k !== 'heel' || Object.keys(z).length > 1)
+    s += '<button class="zoomknop'+(k===ZOOMSTAND?' aan':'')+'" id="zm-'+k+'" onclick="zoomZet(\''+k+'\')" title="'+
+         (titels[k]||k)+'">'+(emoji[k]||'🔍')+'</button>';
+  s += '<button class="zoomknop" onclick="atelierOpenen()" title="Kleuren mengen">🎨</button>';
+  el('zoomRij').innerHTML = s;
+}
 
 function tekenStudio(){
+  var T = tabsNu();
+  if(!tabsHeeft(TAB)) TAB = T[0].cat;
   nuTekenen();
-  zoomZet(ZOOMSTAND);
+  zoomRij();
+  el('studioTitel').textContent = wereldNu().naam;
+  var lk = el('lanceerKnop');
+  if(S.wereld==='raket'){ if(!lk){
+      var b = document.createElement('button');
+      b.className = 'lanceerknop'; b.id = 'lanceerKnop'; b.textContent = '🚀 Lanceren!';
+      b.onclick = lanceren; el('podium').appendChild(b); } }
+  else if(lk) lk.parentNode.removeChild(lk);
+  if(S.wereld==='raket' && S.dag.lanceerklaar){
+    S.dag.lanceerklaar = false; bewaren();
+    setTimeout(function(){ lanceren(); }, 700);
+  }
   var t = '';
-  for(var i=0;i<TABS.length;i++)
-    t += '<button class="tab'+(TABS[i].cat===TAB?' aan':'')+'" onclick="kiesTab(\''+TABS[i].cat+'\')">'+TABS[i].naam+'</button>';
+  for(var i=0;i<T.length;i++)
+    t += '<button class="tab'+(T[i].cat===TAB?' aan':'')+'" onclick="kiesTab(\''+T[i].cat+'\')">'+T[i].naam+'</button>';
   el('studioTabs').innerHTML = t;
   var act = el('studioTabs').querySelector('.tab.aan');
   if(act && act.scrollIntoView) try{ act.scrollIntoView({inline:'center', block:'nearest'}); }catch(e){}
@@ -1935,13 +2469,18 @@ function tekenStudio(){
   var gek = 0; for(var k in S.gekocht) if(S.gekocht[k]) gek++;
   el('studioSub').textContent = gek + ' van ' + CATLIJST.filter(function(x){return x.prijs>0;}).length + ' dingen verzameld';
 }
+function tabsHeeft(cat){ var T = tabsNu();
+  for(var i=0;i<T.length;i++) if(T[i].cat===cat) return true;
+  return false; }
 function kiesTab(cat){ TAB = cat; stopPassen(true); tekenStudio();
+  if(S.wereld==='monster'){ zoomZet(['mogen','mmond'].indexOf(cat)>=0 ? 'gezicht' : 'heel'); return; }
+  if(S.wereld==='raket'){ zoomZet('heel'); return; }
   if(cat==='nagellak'||cat==='nagelkunst'||cat==='nagelvorm') zoomZet('hand');
   else if(['oogschaduw','eyeliner','wimpers','blush','lippen','schmink','ogen'].indexOf(cat)>=0) zoomZet('gezicht');
   else zoomZet('heel');
 }
 function tekenItems(){
-  var tb = tabVan(TAB), lijst = itemsVan(TAB);
+  var tb = tabVan(TAB), lijst = itemsVan(tb.bron || tb.cat);
   var s = '<div class="items">' + itemRij(lijst, tb.veld, tb.uit, '') + '</div>';
   if(KLEURVELD[TAB]){
     var veld = KLEURVELD[TAB];
@@ -1953,12 +2492,12 @@ function tekenItems(){
 function itemRij(lijst, veld, magUit, extra){
   var s = '';
   if(magUit){
-    var leeg = S.look[veld] == null;
+    var leeg = huidigeLook()[veld] == null;
     s += '<div class="item'+(leeg?' aan':'')+'" onclick="zetUit(\''+veld+'\')">'+
          '<div class="pv" style="font-size:22px">🚫</div><div class="lb">Geen</div></div>';
   }
   for(var i=0;i<lijst.length;i++){
-    var it = lijst[i], aan = (S.look[veld] === it.id), bezit = heeft(it.id);
+    var it = lijst[i], aan = (huidigeLook()[veld] === it.id), bezit = heeft(it.id);
     var nieuw = (it.prijs > 0 && bezit && !S.gezien[it.id]);
     s += '<div class="item'+extra+(aan?' aan':'')+(bezit?'':' slot')+'" onclick="klikItem(\''+it.id+'\',\''+veld+'\')">'+
          (nieuw?'<span class="nieuw">nieuw</span>':'')+
@@ -1968,7 +2507,20 @@ function itemRij(lijst, veld, magUit, extra){
   }
   return s;
 }
+var MPREVIEW = {mlijf:'86 164 268 360', mogen:'136 226 168 140', mmond:'152 326 136 126',
+  mhorens:'96 96 248 180', mvleugels:'6 236 428 210', mstaart:'266 316 168 160',
+  mpoten:'114 426 212 128', mpatroon:'106 214 228 232'};
+var RPREVIEW = {rneus:'136 44 168 186', rromp:'126 182 188 274', rvinnen:'64 304 312 190',
+  rboosters:'56 186 328 296', rraam:'158 196 124 126', rsticker:'136 196 168 256'};
 function previewVan(it){
+  if(MPREVIEW[it.cat]){
+    var ml = JSON.parse(JSON.stringify(S.mlook)); ml[tabVan(it.cat).veld] = it.id;
+    return '<svg viewBox="'+MPREVIEW[it.cat]+'">'+tekenMonster(ml, {achtergrond:false})+'</svg>';
+  }
+  if(RPREVIEW[it.cat]){
+    var rl = JSON.parse(JSON.stringify(S.rlook)); rl[tabVan(it.cat).veld] = it.id;
+    return '<svg viewBox="'+RPREVIEW[it.cat]+'">'+tekenRaket(rl, {achtergrond:false, grond:false})+'</svg>';
+  }
   if(it.cat==='achtergrond')
     return '<svg viewBox="40 40 360 540" preserveAspectRatio="xMidYMid slice">'+achtergrondSvg(it.id)+'</svg>';
   if(it.cat==='huid'){ var t = HUIDTINT[it.tint]; return '<div class="kleurbol" style="background:'+t[0]+'"></div>'; }
@@ -2010,15 +2562,16 @@ function previewVan(it){
   return '<div class="kleurbol" style="background:#eee"></div>';
 }
 
-function zetUit(veld){ stopPassen(true); S.look[veld] = null; bewaren(); tekenStudio(); piep(520,.06); }
+function zetUit(veld){ stopPassen(true); huidigeLook()[veld] = null; bewaren(); tekenStudio(); piep(520,.06); }
 
 function klikItem(id, veld){
   var it = VIND(id); if(!it) return;
   veld = veld || tabVan(it.cat).veld;
+  var L = huidigeLook();
   if(heeft(id)){
-    S.look[veld] = (it.cat==='nagelkunst' && !it.vorm) ? null : id;
-    if(it.cat==='huid') S.look.huid = it.tint;
-    if(it.cat==='haarkleur') S.look.haarkleur = it.tint;
+    L[veld] = (it.cat==='nagelkunst' && !it.vorm) ? null : id;
+    if(it.cat==='huid') L.huid = it.tint;
+    if(it.cat==='haarkleur') L.haarkleur = it.tint;
     S.gezien[id] = true;
     PASSEN = null; el('pasBalk').style.display = 'none';
     bewaren(); tekenStudio(); piep(700,.06);
@@ -2138,8 +2691,43 @@ function tekenStart(){
          m.icon + '<span class="nm">'+m.naam+'</span><span class="uitleg">'+m.uitleg+'</span></button>';
   }
   el('modusRooster').innerHTML = s;
-  el('startPop').innerHTML = '<svg viewBox="130 76 160 490" width="46" height="62">'+
-    tekenPop(S.look, {achtergrond:false})+'</svg>';
+  var w = wereldNu();
+  el('studioSub').textContent = w.sub;
+  var vb = (S.wereld==='monster') ? '96 150 248 400' : (S.wereld==='raket' ? '110 50 220 440' : '130 76 160 490');
+  el('startPop').innerHTML = '<svg viewBox="'+vb+'" width="46" height="62">'+
+    tekenWereld(huidigeLook(), {achtergrond:false, grond:false})+'</svg>';
+  var sk = document.querySelector('.studioknop .tt'); if(sk) sk.textContent = w.naam;
+  var em = document.querySelector('.studioknop > span:last-child'); if(em) em.textContent = w.emoji;
+}
+
+/* ============================================================
+   WERELDKEUZE
+   ============================================================ */
+function wereldKaartje(id){
+  var w = WERELDEN[id], t = w.thema;
+  var mini, vb;
+  if(id==='monster'){ mini = tekenMonster(S.mlook, {achtergrond:false}); vb = '96 150 248 400'; }
+  else if(id==='raket'){ mini = tekenRaket(S.rlook, {achtergrond:false, grond:false}); vb = '110 50 220 440'; }
+  else { mini = tekenPop(S.look, {achtergrond:false}); vb = '130 76 160 490'; }
+  return '<button class="wereldkaart" style="background:linear-gradient(100deg,'+t.tintD+','+t.accent2+');'+
+    'box-shadow:0 4px 0 '+t.accent2D+'" onclick="wereldZet(\''+id+'\')">'+
+    '<svg viewBox="'+vb+'">'+mini+'</svg>'+
+    '<span style="flex:1"><span class="tt">'+w.naam+'</span><span class="ss">'+w.sub+'</span></span>'+
+    '<span style="font-size:26px">'+w.emoji+'</span></button>';
+}
+function wereldKiezen(eerste){
+  dlgOpen('<h3>'+(eerste ? 'Waar wil je mee spelen?' : 'Kies een wereld')+'</h3>'+
+    '<p style="font-size:14px;color:var(--grijs);margin:0 0 12px">'+
+    (eerste ? 'Je verdient sterren met rekenen. Waar wil je ze aan uitgeven?'
+            : 'Je sterren en alles wat je al kocht blijven behouden.')+'</p>'+
+    wereldKaartje('studio') + wereldKaartje('monster') + wereldKaartje('raket') +
+    (eerste ? '' : '<div class="dlgknoppen"><button class="knop klein" onclick="dlgSluit()">Terug</button></div>'));
+}
+function wereldZet(id){
+  S.wereld = id; TAB = tabsNu()[0].cat; ZOOMSTAND = 'heel';
+  themaZetten(); bewaren(); dlgSluit();
+  naar(SCHERM === 'ouders' ? 'ouders' : 'start');
+  melding(WERELDEN[id].naam + ' gekozen!');
 }
 
 /* ============================================================
@@ -2252,6 +2840,15 @@ function tekenOuders(){
     schakel('Niveau vanzelf aanpassen', 'autoNiveau') +
     '</div>';
 
+  s += '<div class="kaart"><h3>Beloningswereld</h3>'+
+    '<p style="font-size:13px;color:var(--grijs);margin:0 0 8px">Nu: <b>'+wereldNu().naam+'</b>. '+
+    'Wisselen kan altijd; sterren en gekochte spullen blijven behouden, elke wereld onthoudt zijn eigen uiterlijk.</p>'+
+    '<div class="chips">'+
+      '<button class="chip'+(S.wereld==='studio'?' aan':'')+'" onclick="wereldZet(\'studio\')">💄 Studio</button>'+
+      '<button class="chip'+(S.wereld==='monster'?' aan':'')+'" onclick="wereldZet(\'monster\')">👾 Monster</button>'+
+      '<button class="chip'+(S.wereld==='raket'?' aan':'')+'" onclick="wereldZet(\'raket\')">🚀 Raket</button>'+
+    '</div></div>';
+
   s += '<div class="kaart"><h3>Sterren</h3><p style="font-size:14px;color:#9b8491;margin:0 0 8px">Nu: <b>'+S.sterren+'</b></p>'+
     '<div class="chips"><button class="chip" onclick="sterrenZet(-25)">−25</button>'+
     '<button class="chip" onclick="sterrenZet(25)">+25</button>'+
@@ -2315,8 +2912,8 @@ function allesWissen(){
   var geldig = S.dag.trio.filter(function(x){ return !!modusVan(x); });
   if(geldig.length !== 3){ S.dag.trio = kiesTrio(S.dag.datum); S.dag.gedaan = []; bewaren(); }
   if(!S.flitstijd) S.flitstijd = 1600;
-  sterrenTonen();
-  tekenStart();
+  if(!S.wereld){ S.wereld = 'studio'; themaZetten(); sterrenTonen(); tekenStart(); wereldKiezen(true); }
+  else { themaZetten(); sterrenTonen(); tekenStart(); }
   if('serviceWorker' in navigator){
     try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
   }

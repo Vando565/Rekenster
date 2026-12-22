@@ -1,16 +1,20 @@
 # Rekenster
 
-Rekenapp voor Alice (1e leerjaar). Eén webpagina, installeerbaar als app, werkt offline.
+Rekenapp voor kinderen uit het 1e leerjaar. Eén webpagina, installeerbaar als app,
+werkt offline.
 
 - **Oefeningen:** flitsbeelden, splitshuisjes, erbij en eraf, welk getal mist,
   getallenlijn met een gat, sommenrace.
 - **Getalbeelden** volgen de kwadraatkaart van school: 5 = 4+1, 6 = 4+2, 7 = 4+3,
   8 = 4+4, 9 = 4+4+1, 10 = 4+4+2.
-- **Beloning:** sterren → studio met schmink, make-up, nagels, haar, kleren,
-  sieraden, achtergronden en een kleurenatelier om zelf kleuren te mengen.
+- **Drie beloningswerelden**, te kiezen bij de eerste start en te wisselen in de
+  ouderpagina: de **studio** (roze: schmink, nagels, haar, kleren), de
+  **monsterwerkplaats** (blauw: lijf, ogen, horens, vleugels, vacht) en de
+  **raketbasis** (groen: neus, romp, vinnen, boosters, stickers, met lancering).
+  De rekenoefeningen zijn in alle drie dezelfde; alleen de beloning verschilt.
 - **Ouderpagina** achter een maaltafelvraag: statistieken, moeilijke sommen,
-  weekgrafiek, sprongen van de getallenlijn, instellingen, sterren bijgeven,
-  bewaarcode.
+  weekgrafiek, sprongen van de getallenlijn, wereldkeuze, instellingen, sterren
+  bijgeven, bewaarcode.
 
 ## Bestanden
 `index.html` is de hele app. Daarnaast horen `manifest.webmanifest`, `sw.js`,
@@ -23,4 +27,4 @@ het logo. De bron van de app staat in `parts/`.
 2. Op github.com → **Add file → Upload files** → de gewijzigde bestanden →
    **Commit changes**. De bestandsnaam moet exact `index.html` blijven.
 3. Alleen als iconen of manifest wijzigen: ook `VERSIE` in `sw.js` ophogen.
-   (Staat nu op `rekenster-2`.)
+   (Staat nu op `rekenster-4`.)
