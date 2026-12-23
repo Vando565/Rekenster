@@ -370,7 +370,7 @@ input[type=range]{width:100%}
    ============================================================ */
 var SLEUTEL = 'rekenster-v1';
 /* bouw.sh vult hier de datum en het uur van de build in */
-var BOUW = '20261223-011135';
+var BOUW = '20261223-012353';
 var NIEUWEVERSIE = false, ALGEHERLAAD = false;
 var VANDAAG = function(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); };
 
@@ -1051,6 +1051,10 @@ function nagelSvg(vormId, x, y, w, h, kleur, kunst, rot){
     s += '<clipPath id="'+id+'"><path d="'+d+'"/></clipPath>';
     s += '<g clip-path="url(#'+id+')">'+nagelKunst(kunst, 0, 0, w, h)+'</g>';
   }
+  /* de vrije rand is lichter dan het nagelbed */
+  s += '<clipPath id="'+id+'r"><path d="'+d+'"/></clipPath>';
+  s += '<rect x="'+(-w).toFixed(2)+'" y="'+(h*0.22).toFixed(2)+'" width="'+(w*2).toFixed(2)+
+       '" height="'+h.toFixed(2)+'" fill="#fff" opacity=".17" clip-path="url(#'+id+'r)"/>';
   /* glans linksboven en een lichte veeg langs de nagelriem */
   s += '<ellipse cx="'+(-w*0.2).toFixed(2)+'" cy="'+(-h*0.14).toFixed(2)+'" rx="'+(w*0.17).toFixed(2)+
        '" ry="'+(h*0.24).toFixed(2)+'" fill="#fff" opacity=".4"/>';
@@ -1068,29 +1072,45 @@ function handLaagSvg(look, cx, cy, sp){
   var kl = lak || '#f0b3a2';
   var kunst = lak ? look.nagelkunst : null;
   var s = '';
-  /* duim aan de binnenkant */
-  s += '<path d="M-11,8 Q-17.5,12 -17.5,20" stroke="'+HUID+'" stroke-width="8" stroke-linecap="round" fill="none"/>';
-  s += '<path d="M-14.6,15.5 q-2.6,2 -2.6,5" stroke="'+HUID_D+'" stroke-width="1" fill="none" opacity=".45"/>';
-  /* de duim eindigt recht naar beneden (ronde kap tot y=24), dus staat de nagel
-     ook recht: hij loopt tot vlak bij de top, niet scheef en niet eroverheen */
-  s += nagelSvg(vorm, -17.5, 19.6, 4.8, 6.4, kl, kunst, -7);
-  /* vier vingers, met een knokkelplooi */
-  var v = [{x:-8.4,tip:40},{x:-2.8,tip:43.5},{x:2.8,tip:42},{x:8.4,tip:37}];
+  /* Maten op een rij. De vingers waren eerder 7.6 dik op 18 lang: zo kort en
+     dik dat elke nagel klein bleef ogen. Nu slanker en langer, en de nagel
+     bedekt het laatste stuk van de vinger tot aan de top. */
+  var DIK = 6.3, R = DIK/2;          /* vingerdikte en dus de straal van de ronde top */
+  var NB = 4.9, NH = 8.6;            /* nagelbreedte en -hoogte: een nagel is ruim
+                                        anderhalf keer zo lang als breed en vult
+                                        bijna de volle breedte van de vingertop */
+  var NUIT = 1.0;                    /* zover steekt de vrije rand voorbij het vlees */
+
+  /* duim aan de binnenkant: iets dunner, en de nagel staat op de top met een
+     lichte kanteling naar links, zoals een duim die naast het lichaam hangt */
+  var dD = 6.9, dX = -17.5, dY = 21.5, dEind = dY + dD/2;
+  s += '<path d="M-10.5,7 Q'+dX+',11.5 '+dX+','+dY+'" stroke="'+HUID+'" stroke-width="'+dD+
+       '" stroke-linecap="round" fill="none"/>';
+  s += '<path d="M-14.6,14.5 q-2.6,2 -2.6,5" stroke="'+HUID_D+'" stroke-width="1" fill="none" opacity=".45"/>';
+  /* een duimnagel is breder en korter dan een vingernagel */
+  var dNB = NB*1.04, dNH = NH*0.78;
+  s += nagelSvg(vorm, dX, dEind + NUIT*0.6 - dNH/2, dNB, dNH, kl, kunst, -15);
+
+  /* vier vingers: x, waar de vinger begint en waar zijn hart eindigt */
+  var v = [{x:-8.2,top:20,tip:42.5},{x:-2.75,top:19,tip:46.5},
+           {x:2.75,top:19.5,tip:45},{x:8.2,top:21,tip:39}];
   for(var i=0;i<v.length;i++){
-    s += '<path d="M'+v[i].x+',22 V'+v[i].tip+'" stroke="'+HUID+'" stroke-width="7.6" stroke-linecap="round" fill="none"/>';
-    s += '<path d="M'+(v[i].x-2.6)+','+(v[i].tip-11)+' q2.6,1.6 5.2,0" stroke="'+HUID_D+
-         '" stroke-width="0.9" fill="none" opacity=".4"/>';
-    /* de vinger is 7.6 dik met ronde kap en loopt dus door tot tip+3.8.
-       De nagel ligt op het laatste stuk en reikt tot net voor de top, zodat er
-       rondom een randje huid zichtbaar blijft. Punt- en amandelnagels steken
-       vanzelf iets verder uit, want die zijn langer getekend. */
-    s += nagelSvg(vorm, v[i].x, v[i].tip - 0.7, 5.2, 6.6, kl, kunst);
+    s += '<path d="M'+v[i].x+','+v[i].top+' V'+v[i].tip+'" stroke="'+HUID+'" stroke-width="'+DIK+
+         '" stroke-linecap="round" fill="none"/>';
+    /* knokkelplooi */
+    s += '<path d="M'+(v[i].x-2.1)+','+(v[i].tip-12)+' q2.1,1.5 4.2,0" stroke="'+HUID_D+
+         '" stroke-width="0.85" fill="none" opacity=".4"/>';
+    /* Het vlees van de vinger loopt met zijn ronde top door tot tip+R. De nagel
+       ligt daar bovenop en zijn vrije rand steekt er net voorbij, terwijl het vel
+       aan weerszijden achter de nagel wegbuigt. Amandel- en puntnagels komen
+       vanzelf verder uit, want die zijn langer getekend. */
+    s += nagelSvg(vorm, v[i].x, v[i].tip + R + NUIT - NH/2, NB, NH, kl, kunst);
   }
   /* dunne scheiding tussen de vingers, anders lopen ze tot een want samen */
-  var sp2 = [[-5.6,40],[0,42],[5.6,37]];
+  var sp2 = [[-5.5,20,41],[0,19,44],[5.5,20,39]];
   for(i=0;i<sp2.length;i++)
-    s += '<path d="M'+sp2[i][0]+',25 V'+(sp2[i][1]-3)+'" stroke="'+HUID_D+
-         '" stroke-width="0.9" stroke-linecap="round" fill="none" opacity=".5"/>';
+    s += '<path d="M'+sp2[i][0]+','+(sp2[i][1]+4)+' V'+(sp2[i][2]-4)+'" stroke="'+HUID_D+
+         '" stroke-width="0.85" stroke-linecap="round" fill="none" opacity=".5"/>';
   /* handpalm bovenop de vingeraanzetten */
   s += '<path d="M-13,2 q0,-9 13,-9 q13,0 13,9 l0,13 q0,11 -13,11 q-13,0 -13,-11 Z" fill="'+HUID+'"/>';
   s += '<path d="M-8,14 q8,4 16,0" stroke="'+HUID_D+'" stroke-width="1.3" fill="none" opacity=".4"/>';
@@ -2933,8 +2953,10 @@ function previewVan(it){
     var vorm = (it.cat==='nagelvorm') ? it.vorm : (S.look.nagelvorm||'ng-rond');
     var basis = S.look.nagellak ? kleurVan(S.look.nagellak) : '#f0b3a2';
     var kunst = (it.cat==='nagelkunst') ? it.vorm : S.look.nagelkunst;
-    return '<svg viewBox="0 0 40 44"><rect x="12" y="6" width="16" height="34" rx="8" fill="'+HUIDTINT[S.look.huid][0]+'"/>'+
-      nagelSvg(vorm, 20, 26, 13, 16, basis, kunst)+'</svg>';
+    /* het vel loopt tot y=40; de nagel is anderhalf keer zo lang als breed en
+       zijn vrije rand komt daar net voorbij, net als op de hand zelf */
+    return '<svg viewBox="0 0 40 46"><rect x="12" y="4" width="16" height="36" rx="8" fill="'+HUIDTINT[S.look.huid][0]+'"/>'+
+      nagelSvg(vorm, 20, 31, 12.6, 21, basis, kunst)+'</svg>';
   }
   if(it.cat==='gezicht'){
     var l = JSON.parse(JSON.stringify(S.look)); l.gezicht = it.vorm; l.schmink = null;
