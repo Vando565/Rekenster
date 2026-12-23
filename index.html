@@ -370,7 +370,7 @@ input[type=range]{width:100%}
    ============================================================ */
 var SLEUTEL = 'rekenster-v1';
 /* bouw.sh vult hier de datum en het uur van de build in */
-var BOUW = '20261222-112756';
+var BOUW = '20261223-011135';
 var NIEUWEVERSIE = false, ALGEHERLAAD = false;
 var VANDAAG = function(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); };
 
@@ -460,7 +460,6 @@ var STANDAARD = {
   stats:{goed:0, fout:0, tijd:0, hulp:0, rondes:0},
   week:{},
   dag:{datum:'', trio:[], gedaan:[], sterren:0},
-  tempo:{},
   inst:{geluid:true, racetijd:60, perRonde:10, dagdoel:100, hulpAan:true,
         maxGetal:10, autoNiveau:true, nakijkBeeld:true,
         sprongen:[1,2], sprongTerug:true}
@@ -475,7 +474,8 @@ function diepVul(doel, bron){
   }
   return doel;
 }
-function bewaren(){ try{ localStorage.setItem(SLEUTEL, JSON.stringify(S)); }catch(e){} }
+function bewaren(){ try{ localStorage.setItem(SLEUTEL, JSON.stringify(S)); }catch(e){}
+  sterrenTonen(); }   /* ook na uitgeven: anders blijft de teller op het oude saldo staan */
 function laden(){
   try{
     var r = localStorage.getItem(SLEUTEL);
@@ -1071,15 +1071,26 @@ function handLaagSvg(look, cx, cy, sp){
   /* duim aan de binnenkant */
   s += '<path d="M-11,8 Q-17.5,12 -17.5,20" stroke="'+HUID+'" stroke-width="8" stroke-linecap="round" fill="none"/>';
   s += '<path d="M-14.6,15.5 q-2.6,2 -2.6,5" stroke="'+HUID_D+'" stroke-width="1" fill="none" opacity=".45"/>';
-  s += nagelSvg(vorm, -17.1, 19.8, 5.1, 6.2, kl, kunst, -28);
+  /* de duim eindigt recht naar beneden (ronde kap tot y=24), dus staat de nagel
+     ook recht: hij loopt tot vlak bij de top, niet scheef en niet eroverheen */
+  s += nagelSvg(vorm, -17.5, 19.6, 4.8, 6.4, kl, kunst, -7);
   /* vier vingers, met een knokkelplooi */
   var v = [{x:-8.4,tip:40},{x:-2.8,tip:43.5},{x:2.8,tip:42},{x:8.4,tip:37}];
   for(var i=0;i<v.length;i++){
     s += '<path d="M'+v[i].x+',22 V'+v[i].tip+'" stroke="'+HUID+'" stroke-width="7.6" stroke-linecap="round" fill="none"/>';
     s += '<path d="M'+(v[i].x-2.6)+','+(v[i].tip-11)+' q2.6,1.6 5.2,0" stroke="'+HUID_D+
          '" stroke-width="0.9" fill="none" opacity=".4"/>';
-    s += nagelSvg(vorm, v[i].x, v[i].tip - 2.1, 5.3, 6.2, kl, kunst);
+    /* de vinger is 7.6 dik met ronde kap en loopt dus door tot tip+3.8.
+       De nagel ligt op het laatste stuk en reikt tot net voor de top, zodat er
+       rondom een randje huid zichtbaar blijft. Punt- en amandelnagels steken
+       vanzelf iets verder uit, want die zijn langer getekend. */
+    s += nagelSvg(vorm, v[i].x, v[i].tip - 0.7, 5.2, 6.6, kl, kunst);
   }
+  /* dunne scheiding tussen de vingers, anders lopen ze tot een want samen */
+  var sp2 = [[-5.6,40],[0,42],[5.6,37]];
+  for(i=0;i<sp2.length;i++)
+    s += '<path d="M'+sp2[i][0]+',25 V'+(sp2[i][1]-3)+'" stroke="'+HUID_D+
+         '" stroke-width="0.9" stroke-linecap="round" fill="none" opacity=".5"/>';
   /* handpalm bovenop de vingeraanzetten */
   s += '<path d="M-13,2 q0,-9 13,-9 q13,0 13,9 l0,13 q0,11 -13,11 q-13,0 -13,-11 Z" fill="'+HUID+'"/>';
   s += '<path d="M-8,14 q8,4 16,0" stroke="'+HUID_D+'" stroke-width="1.3" fill="none" opacity=".4"/>';
@@ -3229,21 +3240,22 @@ function leesbaarFeit(k){
   if(k[0]==='m') return k.substr(1).replace('-',' − ');
   if(k[0]==='s'){ var d = k.substr(1).split('|'); return d[0]+' is '+d[1]+' en …'; }
   if(k[0]==='f') return 'beeld van '+k.substr(1);
-  if(k[0]==='d') return k.substr(1)+' + '+k.substr(1)+' (dubbel)';
-  if(k.substr(0,2)==='db') return 'bijna-dubbel '+k.substr(2);
   if(k[0]==='r'){ var d = k.substr(1).split('|');
     return 'rij per '+Math.abs(+d[0])+(+d[0]<0?' terug':'')+' vanaf '+d[1]; }
-  if(k.substr(0,2)==='bn') return 'na '+k.substr(2);
-  if(k.substr(0,2)==='bv') return 'voor '+k.substr(2);
   if(k[0]==='g'||k[0]==='h') return 'ontbrekend getal: '+leesbaarFeit(k.substr(1));
-  if(k[0]==='v') return k.substr(1).replace('?',' tegen ');
   return k;
 }
+/* o = optellen, m = aftrekken, s = splitsen, f = flitsbeeld, r = getallenrij,
+   g en h = ontbrekend getal. Oudere opslagen bevatten nog sommen van de
+   dubbels en de rekenkaart; die oefeningen bestaan niet meer, dus die laten
+   we buiten het overzicht. */
+var LEVENDEFEITEN = {o:1, m:1, s:1, f:1, r:1, g:1, h:1};
 function moeilijkeLijst(){
   var uit = [];
   for(var k in S.feiten){
     var f = S.feiten[k];
     if(f.n < 1) continue;
+    if(!LEVENDEFEITEN[k[0]]) continue;
     var g = gewicht(k);
     if(g > 1.3) uit.push({k:k, g:g, f:f});
   }
@@ -3268,7 +3280,9 @@ function tekenOuders(){
   s += '<div class="kaart"><h3>Hoe gaat het?</h3><div class="statrooster">'+
     stat(tot, 'sommen gemaakt') + stat(pct+'%','juist') + stat(sec+'s','per som') +
     stat(niveauNaam(S.niveau),'niveau') + stat(S.sterren,'sterren nu') +
-    stat(st.hulp,'keer hulp gevraagd') + '</div>'+
+    stat(st.hulp,'keer hulp gevraagd') +
+    stat(((S.flitstijd||1600)/1000).toFixed(1)+'s','flitstijd') +
+    stat(st.rondes||0,'rondes gespeeld') + '</div>'+
     '<p style="font-size:12.5px;color:#9b8491;margin:10px 0 0">Tijd per som is belangrijker dan het percentage: '+
     'onder de 3 seconden betekent dat ze het getal kent in plaats van telt.</p></div>';
 
@@ -3281,6 +3295,21 @@ function tekenOuders(){
          '<span>'+wk[i].dag+'</span><span style="font-size:9px">'+(n||'')+'</span></div>';
   }
   s += '</div></div>';
+
+  var tel = S.modusTeller || {}, meest = 1, mi;
+  for(mi=0;mi<MODI.length;mi++) meest = Math.max(meest, tel[MODI[mi].id] || 0);
+  s += '<div class="kaart"><h3>Welke oefeningen doet ze?</h3>';
+  for(mi=0;mi<MODI.length;mi++){
+    var n = tel[MODI[mi].id] || 0;
+    s += '<div style="display:flex;align-items:center;gap:9px;margin:5px 0">'+
+         '<span style="flex:0 0 118px;font-size:13.5px">'+MODI[mi].naam+'</span>'+
+         '<i style="flex:1;height:11px;border-radius:99px;background:var(--lijn);overflow:hidden;display:block">'+
+         '<i style="display:block;height:100%;width:'+Math.round(n/meest*100)+'%;border-radius:99px;'+
+         'background:linear-gradient(90deg,var(--accent2),var(--accent))"></i></i>'+
+         '<b style="flex:0 0 26px;text-align:right;font-size:13px">'+n+'</b></div>';
+  }
+  s += '<p style="font-size:12.5px;color:var(--grijs);margin:8px 0 0">De drie sterretjes van de dag '+
+       'vallen op de oefeningen die ze het minst doet, zodat ze vanzelf alles tegenkomt.</p></div>';
 
   var mo = moeilijkeLijst();
   s += '<div class="kaart"><h3>Dit gaat nog moeilijk</h3>';
@@ -3320,6 +3349,11 @@ function tekenOuders(){
   s += '<div class="kaart"><h3>Beloningswereld</h3>'+
     '<p style="font-size:13px;color:var(--grijs);margin:0 0 8px">Nu: <b>'+wereldNu().naam+'</b>. '+
     'Wisselen kan altijd; sterren en gekochte spullen blijven behouden, elke wereld onthoudt zijn eigen uiterlijk.</p>'+
+    '<p style="font-size:13px;color:var(--grijs);margin:0 0 8px">'+
+      (function(){ var g=0; for(var q in S.gekocht) if(S.gekocht[q]) g++;
+        return g + ' van ' + CATLIJST.filter(function(x){return x.prijs>0;}).length + ' dingen gekocht · ' +
+               (S.mlooks||[]).length + ' monster' + ((S.mlooks||[]).length===1?'':'s') + ' en ' +
+               (S.rlooks||[]).length + ' raket' + ((S.rlooks||[]).length===1?'':'ten') + ' gebouwd'; })()+'</p>'+
     '<div class="chips">'+
       '<button class="chip'+(S.wereld==='studio'?' aan':'')+'" onclick="wereldZet(\'studio\')">💄 Studio</button>'+
       '<button class="chip'+(S.wereld==='monster'?' aan':'')+'" onclick="wereldZet(\'monster\')">👾 Monster</button>'+
